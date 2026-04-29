@@ -1,0 +1,107 @@
+---
+---
+<div class="auto-scroll-ui" id="auto-scroll-ui">
+  <button
+    type="button"
+    class="auto-scroll-toggle"
+    id="auto-scroll-toggle"
+    aria-pressed="false"
+    aria-controls="smooth-wrapper"
+  >
+    Pause auto-scroll
+  </button>
+</div>
+
+<style>
+  .auto-scroll-ui {
+    position: fixed;
+    bottom: clamp(0.6rem, 2vh, 1.5rem);
+    right: clamp(0.6rem, 2vw, 1.5rem);
+    z-index: 90;
+    pointer-events: auto;
+    max-width: calc(100vw - 1.2rem);
+  }
+
+  .auto-scroll-toggle {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: clamp(0.7rem, 0.84vw, 0.9rem);
+    letter-spacing: clamp(0.1em, 0.16vw, 0.18em);
+    text-transform: uppercase;
+    padding: clamp(0.6rem, 1.1vw, 0.78rem) clamp(0.95rem, 1.6vw, 1.3rem);
+    border-radius: 999px;
+    border: 1px solid color-mix(in oklab, white 12%, transparent);
+    background:
+      linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--color-ink-700) 55%, transparent),
+        color-mix(in oklab, var(--color-ink-900) 78%, transparent)
+      );
+    color: color-mix(in oklab, var(--color-ink-50) 88%, transparent);
+    box-shadow:
+      0 14px 38px -14px rgba(0, 0, 0, 0.68),
+      inset 0 1px 0 color-mix(in oklab, white 8%, transparent);
+    -webkit-backdrop-filter: blur(10px) saturate(1.05);
+    backdrop-filter: blur(10px) saturate(1.05);
+    transition:
+      transform 0.2s ease,
+      filter 0.2s ease,
+      border-color 0.3s ease,
+      color 0.3s ease;
+    white-space: nowrap;
+  }
+
+  .auto-scroll-toggle:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+    border-color: color-mix(in oklab, var(--color-accent) 40%, transparent);
+    color: color-mix(in oklab, var(--color-ink-50) 100%, var(--color-accent-soft) 0%);
+  }
+
+  .auto-scroll-toggle[aria-pressed="false"] {
+    color: color-mix(in oklab, white 78%, transparent);
+    border-color: color-mix(in oklab, white 8%, transparent);
+  }
+
+  .auto-scroll-toggle[aria-pressed="true"] {
+    border-color: color-mix(in oklab, var(--color-accent) 35%, transparent);
+    color: color-mix(in oklab, var(--color-ink-50) 96%, var(--color-accent-soft) 6%);
+  }
+
+  .auto-scroll-toggle:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  /* Phone: full-width pill at the bottom edge. */
+  @media (max-width: 720px) {
+    .auto-scroll-ui {
+      bottom: 0.75rem;
+      right: 0.75rem;
+      left: 0.75rem;
+      display: flex;
+      justify-content: center;
+      max-width: none;
+    }
+
+    .auto-scroll-toggle {
+      width: 100%;
+      max-width: 22rem;
+    }
+  }
+
+  /* Smartwatch / ultra-narrow: very compact pill, allow wrap. */
+  @media (max-width: 360px) {
+    .auto-scroll-ui {
+      bottom: 0.4rem;
+      right: 0.4rem;
+      left: 0.4rem;
+    }
+    .auto-scroll-toggle {
+      letter-spacing: 0.04em;
+      white-space: normal;
+      line-height: 1.2;
+      padding: 0.45rem 0.7rem;
+    }
+  }
+</style>

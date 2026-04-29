@@ -1,0 +1,53 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Loader from "../components/Loader.astro";
+import HeroIntro from "../components/HeroIntro.astro";
+import StoryStage from "../components/StoryStage.astro";
+import AutoScrollControl from "../components/AutoScrollControl.astro";
+import HireMePill from "../components/HireMePill.astro";
+---
+
+<BaseLayout
+  title="Gabriel Clemente - Full-Stack Engineer (TS / React / Node) - Open to Hire"
+  description="Full-stack engineer: IriusRisk, Beyondbmi, Futuria/Rehubik via GABO LLC. Swiss B-permit to 2030. Based in Zurich; moving to Baar, Zug. Open to remote, hybrid, and onsite in CH and worldwide."
+>
+  <!-- Fixed cinematic stage stays outside the smooth wrapper so it isn't affected by the smoother's transform -->
+  <Loader />
+  <HeroIntro />
+  <StoryStage />
+  <HireMePill />
+  <AutoScrollControl />
+  <div class="nav-progress" id="nav-progress" aria-hidden="true"></div>
+
+  <!-- ScrollSmoother just owns the virtual scroll length -->
+  <div id="smooth-wrapper">
+    <div id="smooth-content">
+      <div id="scroll-driver" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <script>
+    import "../scripts/main";
+  </script>
+</BaseLayout>
+
+<style is:global>
+  /* ScrollSmoother manages #smooth-wrapper itself when active; the fallback
+     (reduced motion) leaves it as a plain block so the page can scroll natively. */
+  #smooth-wrapper {
+    width: 100%;
+  }
+
+  #smooth-content {
+    width: 100%;
+  }
+
+  #scroll-driver {
+    /* Sequential timeline (ENTER + HOLD + EXIT per scene) needs more scroll
+       distance so the cinematic zoom-throughs feel buttery, not scrubby. */
+    height: calc(215vh * 11 + 95vh);
+    height: calc(215dvh * 11 + 95dvh);
+    width: 100%;
+    pointer-events: none;
+  }
+</style>

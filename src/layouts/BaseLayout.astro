@@ -1,0 +1,142 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "Gabriel Clemente - Full-Stack Engineer (TS / React / Node) - Open to Hire",
+  description = "Full-stack engineer: IriusRisk, Beyondbmi, Futuria/Rehubik via GABO LLC. Swiss B-permit to 2030. Based in Zurich; moving to Baar, Zug. Open to remote, hybrid, and onsite in CH and worldwide.",
+} = Astro.props;
+
+const site = Astro.site!;
+const canonicalURL = new URL(Astro.url.pathname, site);
+const socialImageURL = new URL("/images/social-share.webp", site);
+const personImageURL = new URL("/images/heroportrait.webp", site);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${canonicalURL.href}#webpage`,
+      url: canonicalURL.href,
+      name: title,
+      description,
+      inLanguage: "en",
+      isPartOf: { "@id": `${site.origin}/#website` },
+      about: { "@id": `${site.origin}/#person` },
+      mainEntity: { "@id": `${site.origin}/#person` },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${site.origin}/#website`,
+      url: site.origin,
+      name: title,
+      description,
+      inLanguage: "en",
+      publisher: { "@id": `${site.origin}/#person` },
+    },
+    {
+      "@type": "Person",
+      "@id": `${site.origin}/#person`,
+      name: "Gabriel Clemente",
+      url: site.origin,
+      image: personImageURL.href,
+      email: "sendmessage@gabo.email",
+      jobTitle: "Full-Stack Engineer",
+      description,
+      sameAs: ["https://www.linkedin.com/in/gabriel-webxites/"],
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Zürich",
+        addressCountry: "CH",
+      },
+      hasOccupation: {
+        "@type": "Occupation",
+        name: "Full-Stack Software Engineer",
+        skills: [
+          "TypeScript",
+          "React",
+          "Node.js",
+          "PostgreSQL",
+          "AWS",
+          "Docker",
+          "GSAP",
+          "WordPress",
+        ],
+      },
+      alumniOf: [
+        {
+          "@type": "Organization",
+          name: "IriusRisk",
+          description: "Full-time engineer on threat-modeling platform UI (Oct 2024 - Oct 2025).",
+        },
+        {
+          "@type": "Organization",
+          name: "Beyondbmi",
+          description: "Healthtech contractor then full-time in Dublin (Nov 2022 - Apr 2024).",
+        },
+        {
+          "@type": "Organization",
+          name: "Futuria",
+          description: "Contractor for Rehubik via GABO LLC (Oct 2021 - Nov 2022).",
+        },
+        {
+          "@type": "Organization",
+          name: "GABO LLC",
+          description: "US-registered company for self-employed full-stack client work (Oct 2021 - Nov 2022).",
+        },
+      ],
+      knowsAbout: [
+        "TypeScript",
+        "React",
+        "Node.js",
+        "Full-stack development",
+        "Threat modeling software",
+        "Health technology",
+        "Swiss B permit work authorization through 2030",
+        "Remote and hybrid software delivery",
+      ],
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="canonical" href={canonicalURL.href} />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#03040a" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL.href} />
+    <meta property="og:site_name" content="Gabriel Clemente" />
+    <meta property="og:image" content={socialImageURL.href} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImageURL.href} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <link rel="icon" type="image/svg+xml" href="/images/gabo-llc-logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..900,0..100&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>{title}</title>
+  </head>
+  <body class="bg-ink-950 text-ink-50 antialiased">
+    <slot />
+    <div class="grain" aria-hidden="true"></div>
+  </body>
+</html>

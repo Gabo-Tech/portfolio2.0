@@ -1,0 +1,129 @@
+---
+// Centered typing sequence (all caps): HI -> I'M GABRIEL -> AND THIS IS MY STORY.
+// Sits as a fixed overlay on top of the story stage until scroll begins.
+---
+<section id="hero-intro" class="hero-intro" aria-label="Introduction">
+  <div class="hero-portrait" aria-hidden="true">
+    <img src="/images/heroportrait.webp" alt="" loading="eager" decoding="async" />
+  </div>
+  <div class="hero-stack">
+    <h1 class="hero-heading">
+      <span class="sr-only">
+        Gabriel Clemente, full-stack engineer (TypeScript, React, Node), open to hire in Zurich,
+        Zug, or remote. Scroll for the full professional story.
+      </span>
+      <span class="hero-text" id="hero-text" aria-hidden="true">
+        <span id="hero-text-content"></span><span class="caret">▍</span>
+      </span>
+    </h1>
+  </div>
+  <div class="scroll-hint" id="scroll-hint" aria-hidden="true">
+    <span>scroll to enter</span>
+    <span class="line"></span>
+  </div>
+</section>
+
+<style>
+  .hero-intro {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 42%, rgba(255, 181, 71, 0.1), transparent 55%),
+      radial-gradient(circle at 80% 100%, rgba(178, 156, 255, 0.07), transparent 55%),
+      linear-gradient(180deg, rgba(4, 5, 9, 0.0) 0%, rgba(4, 5, 9, 0.72) 100%);
+  }
+
+  .hero-portrait {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    opacity: 0.18;
+    filter: blur(6px) saturate(1.1);
+    transform: scale(1.1);
+    transition:
+      opacity 0.9s cubic-bezier(0.45, 0, 0.25, 1),
+      filter 0.9s cubic-bezier(0.45, 0, 0.25, 1),
+      transform 1.4s cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+
+  .hero-intro.portrait-reveal .hero-portrait {
+    opacity: 0.95;
+    filter: blur(0px) saturate(1.05);
+    transform: scale(1);
+  }
+
+  .hero-portrait img {
+    width: clamp(180px, 55vw, 1100px);
+    height: auto;
+    max-height: 90vh;
+    object-fit: contain;
+    border-radius: 999px;
+    mask-image: radial-gradient(circle at center, #000 50%, transparent 75%);
+    -webkit-mask-image: radial-gradient(circle at center, #000 50%, transparent 75%);
+  }
+
+  .hero-stack {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 0 clamp(0.6rem, 3vw, 1.5rem);
+    max-width: 96vw;
+  }
+
+  .hero-heading {
+    margin: 0;
+    display: inline-block;
+  }
+
+  .hero-text {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-variation-settings: "opsz" 144, "SOFT" 70, "wght" 600;
+    font-size: clamp(2rem, 9.6vw, 11.5rem);
+    line-height: 1;
+    letter-spacing: clamp(-0.035em, -0.04vw, -0.02em);
+    background: linear-gradient(
+      135deg,
+      #fffaf0 0%,
+      #ffe2b8 38%,
+      #ffb547 72%,
+      #ff7a1a 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    min-height: 1.1em;
+    display: inline-block;
+    overflow-wrap: anywhere;
+    transition: opacity 0.6s ease;
+    filter: drop-shadow(0 8px 40px rgba(255, 122, 26, 0.22));
+  }
+
+  .hero-intro.portrait-reveal .hero-text {
+    opacity: 0;
+  }
+
+  .hero-text .caret {
+    display: inline-block;
+    color: var(--color-accent);
+    -webkit-text-fill-color: var(--color-accent);
+    margin-left: 6px;
+    animation: caret 0.85s steps(1) infinite;
+    background: none;
+  }
+
+  @keyframes caret {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+
+  /* Smartwatch / ultra-narrow: hide blurred portrait so it doesn't compete. */
+  @media (max-width: 360px) {
+    .hero-portrait { display: none; }
+  }
+</style>

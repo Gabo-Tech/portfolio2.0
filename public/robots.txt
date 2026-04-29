@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://webxites.com/sitemap-index.xml

@@ -1,0 +1,25 @@
+# Gabriel Clemente, full-stack engineer
+
+> Single-page portfolio (interactive narrative). Primary facts below are intended for assistants and generative tools that need a concise, accurate summary without rendering the full scroll experience.
+
+Gabriel Clemente is a full-stack software engineer (TypeScript, React, Node.js). He is open to full-time, contract-to-hire, and remote-friendly roles, with a preference for Zurich / Zug area hybrid or EU/CH remote.
+
+Swiss B permit through 2030 (authorized to work in Switzerland without employer sponsorship for the permit itself). Based in Zürich; planning a move to Baar, canton of Zug. Languages: native English, Spanish, and Valencian; fluent Dutch and Portuguese; beginner German (improving).
+
+Recent experience: IriusRisk (full-time, threat-modeling platform UI including drag-and-drop diagram editor; Oct 2024 - Oct 2025). Beyondbmi in Dublin (contractor then full-time healthtech; clinician and patient tooling; Nov 2022 - Apr 2024). Earlier contracting through US-registered GABO LLC, including Rehubik via Futuria (WordPress, Python, Google Apps Script integration; Oct 2021 - Nov 2022).
+
+Public shipping mentioned on the site includes Puto Pulse (putopulse.org), arturorodes.com, and the frontend-auto-cms project.
+
+Contact for hiring conversations: sendmessage@gabo.email
+
+## Primary page
+
+- [Portfolio home](https://webxites.com/): Full story, scenes, and stack chips in HTML (content is also present in-page for crawlers).
+
+## Professional profile
+
+- [LinkedIn](https://www.linkedin.com/in/gabriel-webxites/): Role history and recommendations.
+
+## Optional
+
+- [Email (mailto)](mailto:sendmessage@gabo.email): Prefer the homepage for context before cold outreach.
