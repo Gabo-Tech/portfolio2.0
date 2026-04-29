@@ -6,7 +6,6 @@
   --font-cherry: "Fraunces", "Times New Roman", ui-serif, Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Warm-tinted neutral scale; editorial rather than gamey. */
   --color-ink-50: #f6f4ef;
   --color-ink-100: #d9d6cf;
   --color-ink-200: #b6b3aa;
@@ -24,14 +23,12 @@
   --color-accent-deep: #ff6a1a;
   --color-accent-quiet: #c98230;
 
-  /* Refined glass-pill surface for highlighted text. Subtle, not a marker. */
   --color-text-highlight: color-mix(in oklab, var(--color-ink-800) 78%, transparent);
   --color-text-highlight-edge: color-mix(in oklab, var(--color-ink-950) 88%, transparent);
 
   --color-cyan: #6ee7ff;
   --color-violet: #b29cff;
 
-  /* Reusable hairline + glow tokens for consistency across surfaces. */
   --hairline-warm: color-mix(in oklab, var(--color-accent) 38%, transparent);
   --hairline-soft: color-mix(in oklab, white 14%, transparent);
   --glow-warm: 0 0 32px color-mix(in oklab, var(--color-accent) 22%, transparent);
@@ -69,11 +66,6 @@
     overflow-x: hidden;
   }
 
-  /*
-   * Refined "glass plate" used wherever inline text needs to read on top of busy
-   * imagery. Replaces the heavier marker pill: dark frosted fill + hairline gold
-   * edge + a faint warm glow. (Gradient titles use background-clip text, no plate.)
-   */
   .text-highlight,
   .scroll-hint > span:first-child {
     -webkit-box-decoration-break: clone;
@@ -114,7 +106,6 @@
     cursor: pointer;
   }
 
-  /* Hide scrollbars on the smooth-scrolled container while keeping native scroll. */
   #smooth-wrapper {
     scrollbar-width: none;
   }
@@ -320,12 +311,6 @@
     50%, 100% { opacity: 0; }
   }
 
-  /*
-   * Background-only vignette. Painted as a pseudo-element on each .scene so it
-   * sits between the artwork (scene-bg / scene-aura, z:auto) and the content
-   * card (.scene-card, z:2). This keeps text highlights crisp anywhere on
-   * screen while still dimming the background toward the edges.
-   */
   .scene::after {
     content: "";
     position: absolute;
@@ -591,7 +576,6 @@
     50% { transform: scaleY(1); opacity: 1; }
   }
 
-  /* Large screens: never allow inner-scene vertical scroll (main page scroll only). */
   @media (min-width: 1024px) {
     .scene {
       overflow: hidden;
@@ -599,7 +583,6 @@
     }
   }
 
-  /* Tablet down: tighten margins, stage parallax. */
   @media (max-width: 1024px) {
     .scene-bg { inset: -4%; opacity: 0.55; }
     .scene-aura { filter: blur(28px); }
@@ -630,7 +613,6 @@
     }
   }
 
-  /* Small phone: stack chips/principles to one column, lighter aura. */
   @media (max-width: 480px) {
     .scene-aura { inset: -10%; opacity: 0.4; filter: blur(22px); }
     .scene-bg { inset: 0; opacity: 0.45; }
@@ -652,7 +634,6 @@
       radial-gradient(circle at center, transparent 30%, rgba(3,4,10,0.6) 80%, rgba(3,4,10,0.95) 100%); }
   }
 
-  /* Smartwatch / ultra-narrow viewports. */
   @media (max-width: 360px) {
     .scene-card { padding: 0.45rem 0.55rem; }
     .scene-aura { display: none; }
@@ -677,7 +658,6 @@
     .grain { display: none; }
   }
 
-  /* High-DPI desktop / 4K up. */
   @media (min-width: 1920px) {
     .scene-card { max-width: min(96rem, 80vw); }
     .scene-body { max-width: 70ch; }
@@ -688,7 +668,6 @@
     .scene-body { max-width: 76ch; }
   }
 
-  /* Short screens (landscape phone, low-height laptops): tighten vertical rhythm. */
   @media (max-height: 560px) {
     .scene-title { margin: 0.5rem 0 0.7rem; }
     .scene-body { line-height: 1.6; }

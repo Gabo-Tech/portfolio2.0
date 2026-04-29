@@ -547,7 +547,6 @@ const scenes: Scene[] = [
     justify-content: center;
   }
 
-  /* Cap parallax artwork on huge screens so SVGs don't pixelate. */
   @media (min-width: 1920px) {
     .extras img { max-height: 22vh; }
   }
@@ -557,7 +556,6 @@ const scenes: Scene[] = [
     .chip-row { gap: 0.35rem; margin-top: 0.7rem; }
   }
 
-  /* Smartwatch / ultra-narrow: stack everything to one column, smaller mockups. */
   @media (max-width: 360px) {
     .extras.extras-grid { grid-template-columns: 1fr; }
     .extras img { max-height: 14vh; }
