@@ -40,7 +40,7 @@ const t = useTranslations(lang);
     text-transform: uppercase;
     padding: clamp(0.6rem, 1.1vw, 0.78rem) clamp(0.95rem, 1.6vw, 1.3rem);
     border-radius: 999px;
-    border: 1px solid color-mix(in oklab, white 12%, transparent);
+    border: 1px solid color-mix(in oklab, var(--rim) 12%, transparent);
     background:
       linear-gradient(
         180deg,
@@ -50,7 +50,7 @@ const t = useTranslations(lang);
     color: color-mix(in oklab, var(--color-ink-50) 88%, transparent);
     box-shadow:
       0 14px 38px -14px rgba(0, 0, 0, 0.68),
-      inset 0 1px 0 color-mix(in oklab, white 8%, transparent);
+      inset 0 1px 0 color-mix(in oklab, var(--rim) 8%, transparent);
     -webkit-backdrop-filter: blur(10px) saturate(1.05);
     backdrop-filter: blur(10px) saturate(1.05);
     transition:
@@ -69,8 +69,8 @@ const t = useTranslations(lang);
   }
 
   .auto-scroll-toggle[aria-pressed="false"] {
-    color: color-mix(in oklab, white 78%, transparent);
-    border-color: color-mix(in oklab, white 8%, transparent);
+    color: color-mix(in oklab, var(--color-ink-50) 78%, transparent);
+    border-color: color-mix(in oklab, var(--rim) 8%, transparent);
   }
 
   .auto-scroll-toggle[aria-pressed="true"] {

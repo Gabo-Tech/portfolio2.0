@@ -1,0 +1,181 @@
+---
+import { useTranslations, type Locale } from "../i18n/translations";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<button
+  type="button"
+  class="theme-toggle"
+  id="theme-toggle"
+  aria-label={t.themeToggle.ariaLabel}
+  data-label-to-light={t.themeToggle.toLight}
+  data-label-to-dark={t.themeToggle.toDark}
+>
+  <span class="theme-toggle-track" aria-hidden="true">
+    <svg class="icon icon-sun" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="4" fill="currentColor" />
+      <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="12" y1="2" x2="12" y2="4.5" />
+        <line x1="12" y1="19.5" x2="12" y2="22" />
+        <line x1="2" y1="12" x2="4.5" y2="12" />
+        <line x1="19.5" y1="12" x2="22" y2="12" />
+        <line x1="4.6" y1="4.6" x2="6.4" y2="6.4" />
+        <line x1="17.6" y1="17.6" x2="19.4" y2="19.4" />
+        <line x1="4.6" y1="19.4" x2="6.4" y2="17.6" />
+        <line x1="17.6" y1="6.4" x2="19.4" y2="4.6" />
+      </g>
+    </svg>
+    <span class="theme-toggle-thumb" aria-hidden="true"></span>
+    <svg class="icon icon-moon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
+      <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor" />
+    </svg>
+  </span>
+</button>
+
+<script>
+  (function () {
+    const STORAGE_KEY = "preferredTheme";
+    const root = document.documentElement;
+    const btn = document.getElementById("theme-toggle") as HTMLButtonElement | null;
+    if (!btn) return;
+
+    const labelToLight = btn.getAttribute("data-label-to-light") || "Switch to light mode";
+    const labelToDark = btn.getAttribute("data-label-to-dark") || "Switch to dark mode";
+
+    function getCurrentTheme(): "light" | "dark" {
+      return root.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    }
+
+    function applyState() {
+      if (!btn) return;
+      const current = getCurrentTheme();
+      btn.setAttribute("aria-pressed", current === "dark" ? "true" : "false");
+      btn.setAttribute("aria-label", current === "dark" ? labelToLight : labelToDark);
+      btn.setAttribute("title", current === "dark" ? labelToLight : labelToDark);
+    }
+
+    btn.addEventListener("click", () => {
+      const next = getCurrentTheme() === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try {
+        localStorage.setItem(STORAGE_KEY, next);
+      } catch (e) {
+      }
+      applyState();
+    });
+
+    applyState();
+  })();
+</script>
+
+<style>
+  .theme-toggle {
+    position: fixed;
+    top: clamp(0.6rem, 2vh, 1.25rem);
+    left: calc(clamp(0.6rem, 2vw, 1.25rem) + 9.5rem);
+    z-index: 95;
+    appearance: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .theme-toggle:focus {
+    outline: none;
+  }
+
+  .theme-toggle-track {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    width: clamp(3.1rem, 4.4vw, 3.6rem);
+    height: clamp(1.55rem, 2.2vw, 1.85rem);
+    padding: 0 0.42rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in oklab, var(--rim) 14%, transparent);
+    background:
+      linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--color-ink-700) 50%, transparent),
+        color-mix(in oklab, var(--color-ink-900) 75%, transparent)
+      );
+    box-shadow:
+      0 14px 38px -16px rgba(0, 0, 0, 0.7),
+      inset 0 1px 0 color-mix(in oklab, var(--rim) 10%, transparent);
+    -webkit-backdrop-filter: blur(10px) saturate(1.05);
+    backdrop-filter: blur(10px) saturate(1.05);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .theme-toggle-thumb {
+    position: absolute;
+    top: 50%;
+    left: 0.18rem;
+    transform: translateY(-50%);
+    width: clamp(1.2rem, 1.65vw, 1.4rem);
+    height: clamp(1.2rem, 1.65vw, 1.4rem);
+    border-radius: 999px;
+    background: linear-gradient(
+      180deg,
+      var(--color-accent-soft) 0%,
+      var(--color-accent) 60%,
+      var(--color-accent-deep) 100%
+    );
+    box-shadow:
+      0 4px 12px -4px color-mix(in oklab, var(--color-accent) 70%, transparent),
+      inset 0 1px 0 color-mix(in oklab, white 35%, transparent);
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  :root[data-theme="dark"] .theme-toggle-thumb {
+    transform: translate(calc(100% + 0.42rem), -50%);
+  }
+
+  .icon {
+    flex: 0 0 auto;
+    color: color-mix(in oklab, var(--color-ink-50) 75%, transparent);
+    transition: color 0.2s ease, opacity 0.2s ease;
+  }
+
+  .icon-sun {
+    opacity: 1;
+  }
+
+  .icon-moon {
+    opacity: 0.55;
+  }
+
+  :root[data-theme="dark"] .icon-sun {
+    opacity: 0.55;
+  }
+
+  :root[data-theme="dark"] .icon-moon {
+    opacity: 1;
+  }
+
+  .theme-toggle:hover .theme-toggle-track {
+    border-color: color-mix(in oklab, var(--color-accent) 40%, transparent);
+  }
+
+  .theme-toggle:focus-visible .theme-toggle-track {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 720px) {
+    .theme-toggle {
+      top: 0.6rem;
+      left: calc(0.6rem + 7rem);
+    }
+  }
+</style>

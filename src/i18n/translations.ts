@@ -91,6 +91,11 @@ export type Translations = {
     ariaLabel: string;
     current: (label: string) => string;
   };
+  themeToggle: {
+    ariaLabel: string;
+    toLight: string;
+    toDark: string;
+  };
 };
 
 const SCENE_IDS = [
@@ -144,9 +149,9 @@ const en: Translations = {
     { id: "automation", num: "02", label: "Automation" },
     { id: "realization", num: "03", label: "Realization" },
     { id: "leap", num: "04", label: "The Leap" },
-    { id: "futuria", num: "05", label: "Futuria / Rehubik" },
-    { id: "beyondbmi", num: "06", label: "Beyondbmi" },
-    { id: "iriusrisk", num: "07", label: "IriusRisk" },
+    { id: "futuria", num: "05", label: "Full-Stack Automation Developer" },
+    { id: "beyondbmi", num: "06", label: "Full-Stack Software Engineer" },
+    { id: "iriusrisk", num: "07", label: "Frontend Engineer" },
     { id: "switzerland", num: "08", label: "Switzerland" },
     { id: "shipping", num: "09", label: "Shipping" },
     { id: "principles", num: "10", label: "Principles" },
@@ -309,6 +314,11 @@ const en: Translations = {
     ariaLabel: "Language",
     current: (label) => `Current language: ${label}`,
   },
+  themeToggle: {
+    ariaLabel: "Toggle color theme",
+    toLight: "Switch to light mode",
+    toDark: "Switch to dark mode",
+  },
 };
 
 const de: Translations = {
@@ -344,9 +354,9 @@ const de: Translations = {
     { id: "automation", num: "02", label: "Automatisierung" },
     { id: "realization", num: "03", label: "Erkenntnis" },
     { id: "leap", num: "04", label: "Der Sprung" },
-    { id: "futuria", num: "05", label: "Futuria / Rehubik" },
-    { id: "beyondbmi", num: "06", label: "Beyondbmi" },
-    { id: "iriusrisk", num: "07", label: "IriusRisk" },
+    { id: "futuria", num: "05", label: "Full-Stack Automation-Entwickler" },
+    { id: "beyondbmi", num: "06", label: "Full-Stack Software-Engineer" },
+    { id: "iriusrisk", num: "07", label: "Frontend-Engineer" },
     { id: "switzerland", num: "08", label: "Schweiz" },
     { id: "shipping", num: "09", label: "Liefern" },
     { id: "principles", num: "10", label: "Prinzipien" },
@@ -509,6 +519,11 @@ const de: Translations = {
     ariaLabel: "Sprache",
     current: (label) => `Aktuelle Sprache: ${label}`,
   },
+  themeToggle: {
+    ariaLabel: "Farbschema umschalten",
+    toLight: "Zum hellen Modus wechseln",
+    toDark: "Zum dunklen Modus wechseln",
+  },
 };
 
 const es: Translations = {
@@ -544,9 +559,9 @@ const es: Translations = {
     { id: "automation", num: "02", label: "Automatización" },
     { id: "realization", num: "03", label: "Realización" },
     { id: "leap", num: "04", label: "El salto" },
-    { id: "futuria", num: "05", label: "Futuria / Rehubik" },
-    { id: "beyondbmi", num: "06", label: "Beyondbmi" },
-    { id: "iriusrisk", num: "07", label: "IriusRisk" },
+    { id: "futuria", num: "05", label: "Desarrollador full-stack de automatización" },
+    { id: "beyondbmi", num: "06", label: "Ingeniero de software full-stack" },
+    { id: "iriusrisk", num: "07", label: "Ingeniero frontend" },
     { id: "switzerland", num: "08", label: "Suiza" },
     { id: "shipping", num: "09", label: "Lanzamientos" },
     { id: "principles", num: "10", label: "Principios" },
@@ -708,6 +723,11 @@ const es: Translations = {
   langSwitcher: {
     ariaLabel: "Idioma",
     current: (label) => `Idioma actual: ${label}`,
+  },
+  themeToggle: {
+    ariaLabel: "Cambiar tema de color",
+    toLight: "Cambiar al modo claro",
+    toDark: "Cambiar al modo oscuro",
   },
 };
 

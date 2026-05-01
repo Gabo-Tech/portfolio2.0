@@ -7,6 +7,7 @@ import AutoScrollControl from "../components/AutoScrollControl.astro";
 import HireMePill from "../components/HireMePill.astro";
 import TimelineNav from "../components/TimelineNav.astro";
 import LangSwitcher from "../components/LangSwitcher.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
 
 const lang = "en" as const;
 ---
@@ -19,6 +20,7 @@ const lang = "en" as const;
   <TimelineNav lang={lang} />
   <AutoScrollControl lang={lang} />
   <LangSwitcher lang={lang} />
+  <ThemeToggle lang={lang} />
   <div class="nav-progress" id="nav-progress" aria-hidden="true"></div>
 
   <div id="smooth-wrapper">

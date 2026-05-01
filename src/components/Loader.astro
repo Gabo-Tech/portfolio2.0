@@ -26,7 +26,7 @@ const t = useTranslations(lang);
     position: fixed;
     inset: 0;
     background:
-      radial-gradient(circle at 50% 42%, rgba(255, 181, 71, 0.09), transparent 55%),
+      radial-gradient(circle at 50% 42%, rgba(71, 181, 255, 0.09), transparent 55%),
       radial-gradient(circle at 50% 110%, rgba(178, 156, 255, 0.06), transparent 60%),
       var(--color-ink-950);
     z-index: 100;
@@ -58,7 +58,7 @@ const t = useTranslations(lang);
     width: clamp(8px, 1.1vw, 14px);
     height: clamp(8px, 1.1vw, 14px);
     border-radius: 999px;
-    background: linear-gradient(180deg, #ffe6b8, var(--color-accent) 60%, var(--color-accent-deep));
+    background: linear-gradient(180deg, #b8e6ff, var(--color-accent) 60%, var(--color-accent-deep));
     animation: pulse 1.2s ease-in-out infinite;
     box-shadow:
       0 0 0 2px color-mix(in oklab, var(--color-accent) 18%, transparent),
@@ -90,7 +90,7 @@ const t = useTranslations(lang);
       );
     border: 1px solid color-mix(in oklab, var(--color-accent) 22%, transparent);
     box-shadow:
-      inset 0 1px 0 color-mix(in oklab, white 6%, transparent),
+      inset 0 1px 0 color-mix(in oklab, var(--rim) 6%, transparent),
       0 8px 24px -10px color-mix(in oklab, var(--color-accent) 30%, transparent);
     -webkit-backdrop-filter: blur(8px) saturate(1.05);
     backdrop-filter: blur(8px) saturate(1.05);
@@ -99,7 +99,7 @@ const t = useTranslations(lang);
   .loader-bar {
     width: min(320px, 70vw);
     height: 2px;
-    background: color-mix(in oklab, white 10%, transparent);
+    background: color-mix(in oklab, var(--rim) 10%, transparent);
     overflow: hidden;
     border-radius: 999px;
   }
