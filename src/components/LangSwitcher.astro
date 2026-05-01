@@ -1,0 +1,133 @@
+---
+import {
+  LOCALES,
+  LOCALE_LABELS,
+  localePath,
+  useTranslations,
+  type Locale,
+} from "../i18n/translations";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const shortLabels: Record<Locale, string> = {
+  en: "EN",
+  de: "DE",
+  es: "ES",
+};
+---
+
+<div class="lang-switcher" role="group" aria-label={t.langSwitcher.ariaLabel}>
+  {
+    LOCALES.map((l, i) => {
+      const isActive = l === lang;
+      const href = localePath(l, "/");
+      return (
+        <>
+          {i > 0 && <span class="lang-sep" aria-hidden="true">·</span>}
+          <a
+            href={href}
+            class:list={["lang-link", isActive && "is-active"]}
+            data-lang-choice={l}
+            hreflang={l}
+            lang={l}
+            aria-label={LOCALE_LABELS[l]}
+            aria-current={isActive ? "true" : undefined}
+            title={LOCALE_LABELS[l]}
+          >
+            {shortLabels[l]}
+          </a>
+        </>
+      );
+    })
+  }
+</div>
+
+<script>
+  const links = document.querySelectorAll<HTMLAnchorElement>("[data-lang-choice]");
+  links.forEach((link) => {
+    link.addEventListener("click", () => {
+      const choice = link.getAttribute("data-lang-choice");
+      if (!choice) return;
+      try {
+        localStorage.setItem("preferredLocale", choice);
+      } catch {
+      }
+    });
+  });
+</script>
+
+<style>
+  .lang-switcher {
+    position: fixed;
+    top: clamp(0.6rem, 2vh, 1.25rem);
+    left: clamp(0.6rem, 2vw, 1.25rem);
+    z-index: 95;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: clamp(0.4rem, 0.7vw, 0.5rem) clamp(0.7rem, 1.1vw, 0.95rem);
+    border-radius: 999px;
+    border: 1px solid color-mix(in oklab, white 12%, transparent);
+    background:
+      linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--color-ink-700) 45%, transparent),
+        color-mix(in oklab, var(--color-ink-900) 70%, transparent)
+      );
+    box-shadow:
+      0 14px 38px -16px rgba(0, 0, 0, 0.7),
+      inset 0 1px 0 color-mix(in oklab, white 8%, transparent);
+    -webkit-backdrop-filter: blur(10px) saturate(1.05);
+    backdrop-filter: blur(10px) saturate(1.05);
+    pointer-events: auto;
+  }
+
+  .lang-link {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: clamp(0.66rem, 0.78vw, 0.82rem);
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    color: color-mix(in oklab, var(--color-ink-100) 75%, transparent);
+    padding: 0.05rem 0.2rem;
+    border-radius: 6px;
+    transition:
+      color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .lang-link:hover {
+    color: color-mix(in oklab, var(--color-ink-50) 100%, var(--color-accent-soft) 0%);
+  }
+
+  .lang-link.is-active {
+    color: var(--color-accent);
+    text-shadow: 0 0 18px color-mix(in oklab, var(--color-accent) 35%, transparent);
+  }
+
+  .lang-link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  .lang-sep {
+    color: color-mix(in oklab, var(--color-ink-300) 55%, transparent);
+    font-family: var(--font-mono);
+    font-size: clamp(0.66rem, 0.78vw, 0.82rem);
+    line-height: 1;
+    user-select: none;
+  }
+
+  @media (max-width: 720px) {
+    .lang-switcher {
+      top: 0.6rem;
+      left: 0.6rem;
+      padding: 0.3rem 0.65rem;
+    }
+  }
+</style>

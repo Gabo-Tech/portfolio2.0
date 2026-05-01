@@ -1,0 +1,33 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Loader from "../../components/Loader.astro";
+import HeroIntro from "../../components/HeroIntro.astro";
+import StoryStage from "../../components/StoryStage.astro";
+import AutoScrollControl from "../../components/AutoScrollControl.astro";
+import HireMePill from "../../components/HireMePill.astro";
+import TimelineNav from "../../components/TimelineNav.astro";
+import LangSwitcher from "../../components/LangSwitcher.astro";
+
+const lang = "de" as const;
+---
+
+<BaseLayout lang={lang}>
+  <Loader lang={lang} />
+  <HeroIntro lang={lang} />
+  <StoryStage lang={lang} />
+  <HireMePill lang={lang} />
+  <TimelineNav lang={lang} />
+  <AutoScrollControl lang={lang} />
+  <LangSwitcher lang={lang} />
+  <div class="nav-progress" id="nav-progress" aria-hidden="true"></div>
+
+  <div id="smooth-wrapper">
+    <div id="smooth-content">
+      <div id="scroll-driver" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <script>
+    import "../../scripts/main";
+  </script>
+</BaseLayout>

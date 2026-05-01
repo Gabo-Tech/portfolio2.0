@@ -1,20 +1,36 @@
-<section id="hero-intro" class="hero-intro" aria-label="Introduction">
+---
+import { useTranslations, type Locale } from "../i18n/translations";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const heroAriaLabelMap: Record<Locale, string> = {
+  en: "Introduction",
+  de: "Einleitung",
+  es: "Introducción",
+};
+const heroAriaLabel = heroAriaLabelMap[lang];
+const phrasesJson = JSON.stringify(t.hero.phrases);
+---
+
+<section id="hero-intro" class="hero-intro" aria-label={heroAriaLabel}>
   <div class="hero-portrait" aria-hidden="true">
     <img src="/images/heroportrait.webp" alt="" loading="eager" decoding="async" />
   </div>
   <div class="hero-stack">
     <h1 class="hero-heading">
-      <span class="sr-only">
-        Gabriel Clemente, full-stack engineer (TypeScript, React, Node), open to hire in Zurich,
-        Zug, or remote. Scroll for the full professional story.
-      </span>
-      <span class="hero-text" id="hero-text" aria-hidden="true">
+      <span class="sr-only">{t.hero.sr}</span>
+      <span class="hero-text" id="hero-text" aria-hidden="true" data-phrases={phrasesJson}>
         <span id="hero-text-content"></span><span class="caret">▍</span>
       </span>
     </h1>
   </div>
   <div class="scroll-hint" id="scroll-hint" aria-hidden="true">
-    <span>scroll to enter</span>
+    <span>{t.hero.scrollHint}</span>
     <span class="line"></span>
   </div>
 </section>

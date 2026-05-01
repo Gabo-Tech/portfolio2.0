@@ -1,20 +1,43 @@
 ---
 import "../styles/global.css";
+import {
+  DEFAULT_LOCALE,
+  HTML_LANG,
+  LOCALES,
+  OG_LOCALE,
+  localePath,
+  useTranslations,
+  type Locale,
+} from "../i18n/translations";
 
 interface Props {
+  lang: Locale;
   title?: string;
   description?: string;
 }
 
-const {
-  title = "Gabriel Clemente - Full-Stack Engineer (TS / React / Node) - Open to Hire",
-  description = "Full-stack engineer: IriusRisk, Beyondbmi, Futuria/Rehubik via GABO LLC. Swiss B-permit to 2030. Based in Zurich; moving to Baar, Zug. Open to remote, hybrid, and onsite in CH and worldwide.",
-} = Astro.props;
+const { lang, title: titleProp, description: descriptionProp } = Astro.props;
+const t = useTranslations(lang);
+
+const title = titleProp ?? t.meta.title;
+const description = descriptionProp ?? t.meta.description;
 
 const site = Astro.site!;
-const canonicalURL = new URL(Astro.url.pathname, site);
+const canonicalURL = new URL(localePath(lang, "/"), site);
 const socialImageURL = new URL("/images/social-share.webp", site);
 const personImageURL = new URL("/images/heroportrait.webp", site);
+const socialImageAlt =
+  "Gabriel Clemente — full-stack JavaScript and TypeScript engineer based in Zurich, Switzerland.";
+
+const buildDateISO = new Date().toISOString();
+
+const alternates = LOCALES.map((l) => ({
+  hreflang: HTML_LANG[l],
+  href: new URL(localePath(l, "/"), site).href,
+}));
+const xDefaultHref = new URL(localePath(DEFAULT_LOCALE, "/"), site).href;
+
+const ogAlternateLocales = LOCALES.filter((l) => l !== lang).map((l) => OG_LOCALE[l]);
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -25,10 +48,18 @@ const jsonLd = {
       url: canonicalURL.href,
       name: title,
       description,
-      inLanguage: "en",
+      inLanguage: HTML_LANG[lang],
       isPartOf: { "@id": `${site.origin}/#website` },
       about: { "@id": `${site.origin}/#person` },
       mainEntity: { "@id": `${site.origin}/#person` },
+      primaryImageOfPage: {
+        "@type": "ImageObject",
+        url: socialImageURL.href,
+        contentUrl: socialImageURL.href,
+        caption: socialImageAlt,
+      },
+      datePublished: "2025-04-01T00:00:00.000Z",
+      dateModified: buildDateISO,
     },
     {
       "@type": "WebSite",
@@ -36,48 +67,118 @@ const jsonLd = {
       url: site.origin,
       name: title,
       description,
-      inLanguage: "en",
+      inLanguage: LOCALES.map((l) => HTML_LANG[l]),
       publisher: { "@id": `${site.origin}/#person` },
     },
     {
       "@type": "Person",
       "@id": `${site.origin}/#person`,
       name: "Gabriel Clemente",
+      givenName: "Gabriel",
+      familyName: "Clemente",
       url: site.origin,
-      image: personImageURL.href,
-      email: "sendmessage@gabo.email",
-      jobTitle: "Full-Stack Engineer",
+      image: {
+        "@type": "ImageObject",
+        url: personImageURL.href,
+        contentUrl: personImageURL.href,
+        caption: "Portrait of Gabriel Clemente",
+        width: 640,
+        height: 640,
+      },
+      email: "mailto:sendmessage@gabo.email",
+      jobTitle: "Full-Stack Software Engineer",
       description,
-      sameAs: ["https://www.linkedin.com/in/gabriel-webxites/"],
+      sameAs: [
+        "https://www.linkedin.com/in/bugslayer/",
+        "https://github.com/Webxites",
+      ],
       address: {
         "@type": "PostalAddress",
         addressLocality: "Zürich",
+        addressRegion: "ZH",
         addressCountry: "CH",
       },
+      workLocation: [
+        {
+          "@type": "Place",
+          name: "Zürich, Switzerland",
+          address: {
+            "@type": "PostalAddress",
+            addressLocality: "Zürich",
+            addressCountry: "CH",
+          },
+        },
+        {
+          "@type": "Place",
+          name: "Zug, Switzerland",
+          address: {
+            "@type": "PostalAddress",
+            addressLocality: "Baar",
+            addressRegion: "Zug",
+            addressCountry: "CH",
+          },
+        },
+      ],
+      contactPoint: [
+        {
+          "@type": "ContactPoint",
+          contactType: "hiring",
+          email: "sendmessage@gabo.email",
+          availableLanguage: ["en", "es", "ca", "nl", "pt", "de"],
+          areaServed: ["CH", "EU", "Worldwide remote"],
+        },
+      ],
+      knowsLanguage: [
+        { "@type": "Language", name: "English", alternateName: "en" },
+        { "@type": "Language", name: "Spanish", alternateName: "es" },
+        { "@type": "Language", name: "Valencian/Catalan", alternateName: "ca" },
+        { "@type": "Language", name: "Dutch", alternateName: "nl" },
+        { "@type": "Language", name: "Portuguese", alternateName: "pt" },
+        { "@type": "Language", name: "German (beginner, improving)", alternateName: "de" },
+      ],
       hasOccupation: {
         "@type": "Occupation",
         name: "Full-Stack Software Engineer",
+        occupationLocation: {
+          "@type": "City",
+          name: "Zürich",
+        },
         skills: [
           "TypeScript",
+          "JavaScript",
           "React",
+          "Angular",
           "Node.js",
+          "Express",
           "PostgreSQL",
           "AWS",
+          "AWS Lambda",
           "Docker",
           "GSAP",
           "WordPress",
+          "Astro",
+          "Vitest",
+          "Storybook",
         ],
+      },
+      seeks: {
+        "@type": "Demand",
+        name: "Full-time or contract-to-hire full-stack engineering role",
+        description:
+          "Open to full-time or contract-to-hire roles at startup or scaleup SaaS companies, especially healthtech, cybersecurity, and automation-heavy products. Preference: Zurich or Zug area, hybrid or remote; also Switzerland-wide, EU/CH remote, and worldwide remote.",
       },
       alumniOf: [
         {
           "@type": "Organization",
           name: "IriusRisk",
-          description: "Full-time engineer on threat-modeling platform UI (Oct 2024 - Oct 2025).",
+          description:
+            "Full-time engineer on threat-modeling platform UI (Oct 2024 - Oct 2025).",
         },
         {
           "@type": "Organization",
           name: "Beyondbmi",
-          description: "Healthtech contractor then full-time in Dublin (Nov 2022 - Apr 2024).",
+          description:
+            "Healthtech contractor then full-time in Dublin (Nov 2022 - Apr 2024).",
         },
         {
           "@type": "Organization",
@@ -87,7 +188,8 @@ const jsonLd = {
         {
           "@type": "Organization",
           name: "GABO LLC",
-          description: "US-registered company for self-employed full-stack client work (Oct 2021 - Nov 2022).",
+          description:
+            "US-registered company for self-employed full-stack client work (Oct 2021 - Nov 2022).",
         },
       ],
       knowsAbout: [
@@ -103,40 +205,148 @@ const jsonLd = {
     },
   ],
 };
+
+const isDefaultRoot = lang === DEFAULT_LOCALE;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={HTML_LANG[lang]}>
   <head>
     <meta charset="UTF-8" />
-    <link rel="canonical" href={canonicalURL.href} />
+    {
+      isDefaultRoot && (
+        <script is:inline>
+          (function () {
+            try {
+              var supported = ["en", "de", "es"];
+              var stored = null;
+              try {
+                stored = localStorage.getItem("preferredLocale");
+              } catch (e) {}
+              if (stored && supported.indexOf(stored) === -1) stored = null;
+
+              if (stored === "de" || stored === "es") {
+                location.replace("/" + stored + "/" + location.search + location.hash);
+                return;
+              }
+              if (stored === "en") return;
+
+              var langs =
+                navigator.languages && navigator.languages.length
+                  ? navigator.languages
+                  : [navigator.language || ""];
+              for (var i = 0; i < langs.length; i++) {
+                var raw = (langs[i] || "").toLowerCase();
+                var primary = raw.split("-")[0];
+                if (primary === "en") return;
+                if (primary === "de") {
+                  location.replace("/de/" + location.search + location.hash);
+                  return;
+                }
+                if (primary === "es") {
+                  location.replace("/es/" + location.search + location.hash);
+                  return;
+                }
+              }
+            } catch (e) {}
+          })();
+        </script>
+      )
+    }
+    <title>{title}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="canonical" href={canonicalURL.href} />
+    {
+      alternates.map((alt) => (
+        <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+      ))
+    }
+    <link rel="alternate" hreflang="x-default" href={xDefaultHref} />
+
+    <meta name="description" content={description} />
+    <meta name="author" content="Gabriel Clemente" />
+    <meta name="application-name" content="Gabriel Clemente" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta
+      name="googlebot"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta name="format-detection" content="telephone=no" />
     <meta name="theme-color" content="#03040a" />
     <meta name="color-scheme" content="dark" />
-    <meta name="description" content={description} />
+
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL.href} />
     <meta property="og:site_name" content="Gabriel Clemente" />
-    <meta property="og:image" content={socialImageURL.href} />
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale" content={OG_LOCALE[lang]} />
+    {
+      ogAlternateLocales.map((loc) => (
+        <meta property="og:locale:alternate" content={loc} />
+      ))
+    }
+    <meta property="og:image" content={socialImageURL.href} />
+    <meta property="og:image:secure_url" content={socialImageURL.href} />
+    <meta property="og:image:type" content="image/webp" />
+    <meta property="og:image:width" content="4116" />
+    <meta property="og:image:height" content="4116" />
+    <meta property="og:image:alt" content={socialImageAlt} />
+
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={socialImageURL.href} />
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <meta name="twitter:image:alt" content={socialImageAlt} />
+
+    <link rel="me" href="https://www.linkedin.com/in/bugslayer/" />
+    <link rel="me" href="https://github.com/Webxites" />
+    <link rel="me" href="mailto:sendmessage@gabo.email" />
+
     <link rel="icon" type="image/svg+xml" href="/images/gabo-llc-logo.svg" />
+    <link rel="apple-touch-icon" href="/images/gabo-llc-logo.svg" />
+    <link rel="mask-icon" href="/images/gabo-llc-logo.svg" color="#ffb547" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..900,0..100&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <title>{title}</title>
+
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body class="bg-ink-950 text-ink-50 antialiased">
+    <a href="#story-stage" class="skip-link">{t.skipLink}</a>
     <slot />
     <div class="grain" aria-hidden="true"></div>
   </body>
 </html>
+
+<style is:global>
+  .skip-link {
+    position: fixed;
+    top: -100px;
+    left: 1rem;
+    z-index: 200;
+    padding: 0.6rem 1rem;
+    border-radius: 999px;
+    background: var(--color-accent);
+    color: var(--color-ink-950);
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 14px 38px -14px rgba(0, 0, 0, 0.7);
+    transition: top 0.2s ease;
+  }
+
+  .skip-link:focus,
+  .skip-link:focus-visible {
+    top: 1rem;
+    outline: 2px solid var(--color-ink-950);
+    outline-offset: 2px;
+  }
+</style>

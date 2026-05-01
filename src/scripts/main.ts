@@ -31,32 +31,44 @@ async function runHeroSequence(): Promise<void> {
   const target = document.getElementById("hero-text");
   if (!heroEl || !target) return;
 
-  target.innerHTML = '<span id="hero-text-content"></span><span class="caret">▍</span>';
-  const content = target.querySelector<HTMLElement>("#hero-text-content")!;
-
-  const phrases = [
+  let phrases: string[] = [
     "HI, I'M GABRIEL",
-    "FULL-STACK ENGINEER",
-    "OPEN TO HIRE - ZURICH OR REMOTE",
+    "FULL-STACK JS / TS DEVELOPER",
+    "STARTUPS · HEALTHTECH · CYBERSECURITY ",
     "HERE IS MY STORY",
   ];
+  const phrasesAttr = target.getAttribute("data-phrases");
+  if (phrasesAttr) {
+    try {
+      const parsed = JSON.parse(phrasesAttr);
+      if (Array.isArray(parsed) && parsed.every((p) => typeof p === "string")) {
+        phrases = parsed;
+      }
+    } catch {
+    }
+  }
+
+  target.innerHTML = '<span id="hero-text-content"></span><span class="caret">▍</span>';
+  const content = target.querySelector<HTMLElement>("#hero-text-content")!;
 
   const typeSpeed = reducedMotion ? 0 : 42;
   const eraseSpeed = reducedMotion ? 0 : 20;
   const holdMs = reducedMotion ? 500 : 1200;
+  const finalHoldMs = reducedMotion ? 250 : 450;
 
   const portraitRevealMs = reducedMotion ? 1200 : 2400;
   const portraitRebluffMs = reducedMotion ? 400 : 900;
 
   for (let i = 0; i < phrases.length; i++) {
     const phrase = phrases[i];
+    const isLast = i === phrases.length - 1;
 
     for (let c = 0; c < phrase.length; c++) {
       content.textContent = phrase.slice(0, c + 1);
       await sleep(typeSpeed + Math.random() * 30);
     }
 
-    await sleep(holdMs);
+    await sleep(isLast ? finalHoldMs : holdMs);
 
     if (i < phrases.length - 1) {
       for (let c = phrase.length; c >= 0; c--) {
@@ -84,154 +96,66 @@ async function runHeroSequence(): Promise<void> {
   }
 }
 
-const sceneTypingGen = new WeakMap<HTMLElement, number>();
-const sceneTypingPending = new Map<HTMLElement, Promise<void>>();
-
-async function playSceneTyping(scene: HTMLElement): Promise<void> {
-  let finishTyping!: () => void;
-  const pending = new Promise<void>((r) => {
-    finishTyping = r;
-  });
-  sceneTypingPending.set(scene, pending);
-
-  try {
-    const lines = scene.querySelectorAll<HTMLElement>(".scene-body .line");
-    if (!lines.length) return;
-
-    const gen = (sceneTypingGen.get(scene) ?? 0) + 1;
-    sceneTypingGen.set(scene, gen);
-
-    const sceneIdx = Number(scene.dataset.sceneIndex ?? "0");
-    const titleHoldMs =
-      sceneIdx >= 3
-        ? reducedMotion
-          ? 500
-          : 1900
-        : reducedMotion
-          ? 450
-          : 1550;
-    await sleep(titleHoldMs);
-    if (sceneTypingGen.get(scene) !== gen) return;
-
-    const charDelay = reducedMotion ? 0 : 9;
-    const lineGap =
-      sceneIdx >= 3
-        ? reducedMotion
-          ? 0
-          : 210
-        : reducedMotion
-          ? 0
-          : 165;
-
-    for (const line of Array.from(lines)) {
-      if (sceneTypingGen.get(scene) !== gen) return;
-
-      const text = line.dataset.text ?? "";
-      line.classList.remove("done");
-      line.classList.add("typed");
-      line.textContent = "";
-
-      if (reducedMotion) {
-        line.textContent = text;
-      } else {
-        for (let c = 0; c < text.length; c++) {
-          if (sceneTypingGen.get(scene) !== gen) return;
-          line.textContent = text.slice(0, c + 1);
-          const ch = text.charAt(c);
-          const variance = ch === " " ? 0 : Math.random() * 7;
-          await sleep(charDelay + variance);
-        }
-      }
-
-      line.classList.remove("typed");
-      line.classList.add("done");
-      if (sceneTypingGen.get(scene) === gen) {
-        await sleep(lineGap);
-      }
-    }
-
-    if (sceneTypingGen.get(scene) !== gen) return;
-    revealSceneExtras(scene);
-  } finally {
-    finishTyping();
-    sceneTypingPending.delete(scene);
-  }
+function sceneVisualOpacity(visual: HTMLElement): number {
+  return visual.classList.contains("cover") ? 0.34 : 0.4;
 }
 
-function freezeSceneTyping(scene: HTMLElement): void {
-  sceneTypingGen.set(scene, (sceneTypingGen.get(scene) ?? 0) + 1);
-  const lines = scene.querySelectorAll<HTMLElement>(".scene-body .line");
-  lines.forEach((line) => {
+function fillSceneLines(scene: HTMLElement): void {
+  scene.querySelectorAll<HTMLElement>(".scene-body .line").forEach((line) => {
     line.textContent = line.dataset.text ?? "";
     line.classList.remove("typed");
     line.classList.add("done");
   });
-  revealSceneExtras(scene, true);
 }
 
-function resetSceneTyping(scene: HTMLElement): void {
-  sceneTypingGen.set(scene, (sceneTypingGen.get(scene) ?? 0) + 1);
-  const lines = scene.querySelectorAll<HTMLElement>(".scene-body .line");
-  lines.forEach((line) => {
-    line.textContent = "";
-    line.classList.remove("typed", "done");
+async function copyTextToClipboard(text: string): Promise<void> {
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "fixed";
+  textarea.style.left = "-9999px";
+  document.body.appendChild(textarea);
+  textarea.select();
+  document.execCommand("copy");
+  textarea.remove();
+}
+
+function wireCopyEmailButtons(): void {
+  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-copy-email]");
+  buttons.forEach((button) => {
+    button.addEventListener("click", async () => {
+      const email = button.dataset.copyEmail;
+      if (!email) return;
+
+      const status = document.querySelector<HTMLElement>("[data-copy-email-status]");
+      const defaultAria =
+        button.dataset.copyDefaultAria ||
+        button.getAttribute("aria-label") ||
+        "Copy email address";
+      const successLabel = button.dataset.copySuccessLabel || "Email copied";
+      const failureLabel = button.dataset.copyFailureLabel || "Copy failed";
+
+      try {
+        await copyTextToClipboard(email);
+        button.classList.add("copied");
+        button.setAttribute("aria-label", successLabel);
+        if (status) status.textContent = successLabel;
+
+        window.setTimeout(() => {
+          button.classList.remove("copied");
+          button.setAttribute("aria-label", defaultAria);
+          if (status) status.textContent = "";
+        }, 1800);
+      } catch {
+        if (status) status.textContent = failureLabel;
+      }
+    });
   });
-  resetSceneExtras(scene);
-}
-
-function revealSceneExtras(scene: HTMLElement, instant = false): void {
-  const chipRow = scene.querySelector<HTMLElement>(".chip-row");
-  if (chipRow) {
-    gsap.to(chipRow, {
-      opacity: 1,
-      y: 0,
-      duration: instant ? 0 : 0.28,
-      ease: "power2.out",
-    });
-  }
-
-  const extras = scene.querySelector<HTMLElement>(".extras");
-  if (extras) {
-    gsap.to(extras, {
-      opacity: 1,
-      y: 0,
-      duration: instant ? 0 : 0.32,
-      ease: "power2.out",
-    });
-  }
-
-  const principles = scene.querySelectorAll<HTMLElement>("[data-principle]");
-  if (principles.length) {
-    gsap.to(principles, {
-      opacity: 1,
-      y: 0,
-      duration: instant ? 0 : 0.32,
-      stagger: instant ? 0 : 0.06,
-      ease: "power2.out",
-    });
-  }
-
-  const finalCta = scene.querySelector<HTMLElement>("#final-cta");
-  if (finalCta) {
-    gsap.to(finalCta, {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      duration: instant ? 0 : 0.5,
-      ease: "back.out(1.6)",
-    });
-  }
-}
-
-function resetSceneExtras(scene: HTMLElement): void {
-  const chipRow = scene.querySelector<HTMLElement>(".chip-row");
-  if (chipRow) gsap.set(chipRow, { opacity: 0, y: 10 });
-  const extras = scene.querySelector<HTMLElement>(".extras");
-  if (extras) gsap.set(extras, { opacity: 0, y: 20 });
-  const principles = scene.querySelectorAll<HTMLElement>("[data-principle]");
-  if (principles.length) gsap.set(principles, { opacity: 0, y: 20 });
-  const finalCta = scene.querySelector<HTMLElement>("#final-cta");
-  if (finalCta) gsap.set(finalCta, { opacity: 0, y: 20, scale: 0.9 });
 }
 
 let autoScrollRunId = 0;
@@ -250,6 +174,69 @@ type AutoScrollContext = {
 
 let autoScrollContextRef: AutoScrollContext | null = null;
 
+let forwardScrollPeakY = 0;
+
+function getMainScrollY(smoother: ScrollSmoother | null): number {
+  if (smoother) return smoother.scrollTop();
+  return window.scrollY || document.documentElement.scrollTop;
+}
+
+function setMainScrollY(smoother: ScrollSmoother | null, y: number): void {
+  const clamped = Math.max(0, y);
+  if (smoother) smoother.scrollTop(clamped);
+  else window.scrollTo(0, clamped);
+}
+
+function syncForwardScrollPeakFromCurrent(smoother: ScrollSmoother | null): void {
+  forwardScrollPeakY = getMainScrollY(smoother);
+}
+
+function wireForwardOnlyUserScroll(smoother: ScrollSmoother | null): void {
+  const epsilon = 3;
+
+  const clampIfUserScrolledBackward = (): void => {
+    if (programmaticScrollDepth > 0) return;
+    const y = getMainScrollY(smoother);
+    if (y < forwardScrollPeakY - epsilon) {
+      setMainScrollY(smoother, forwardScrollPeakY);
+      ScrollTrigger.update();
+      return;
+    }
+    forwardScrollPeakY = Math.max(forwardScrollPeakY, y);
+  };
+
+  const blockWheelUp = (e: WheelEvent): void => {
+    if (programmaticScrollDepth > 0) return;
+    if (e.deltaY >= 0) return;
+    const el = e.target;
+    if (el instanceof Element) {
+      const scene = el.closest<HTMLElement>(".scene");
+      if (scene && scene.scrollHeight > scene.clientHeight + 20) {
+        const max = scene.scrollHeight - scene.clientHeight;
+        if (e.deltaY < 0 && scene.scrollTop > 1) return;
+        if (e.deltaY > 0 && scene.scrollTop < max - 1) return;
+      }
+    }
+    const y = getMainScrollY(smoother);
+    if (y <= forwardScrollPeakY + epsilon) {
+      e.preventDefault();
+    }
+  };
+
+  if (smoother) {
+    const wrapper = document.querySelector<HTMLElement>("#smooth-wrapper");
+    wrapper?.addEventListener("scroll", clampIfUserScrolledBackward, {
+      passive: true,
+    });
+    wrapper?.addEventListener("wheel", blockWheelUp, { passive: false });
+  } else {
+    window.addEventListener("scroll", clampIfUserScrolledBackward, {
+      passive: true,
+    });
+    window.addEventListener("wheel", blockWheelUp, { passive: false });
+  }
+}
+
 function progressToScrollY(st: ScrollTrigger, progress: number): number {
   const p = gsap.utils.clamp(0, 1, progress);
   return st.start + p * (st.end - st.start);
@@ -258,7 +245,8 @@ function progressToScrollY(st: ScrollTrigger, progress: number): number {
 function animateScrollTo(
   smoother: ScrollSmoother | null,
   y: number,
-  duration: number
+  duration: number,
+  gracePeriodMs = 0
 ): Promise<void> {
   return new Promise((resolve) => {
     programmaticScrollDepth++;
@@ -266,8 +254,16 @@ function animateScrollTo(
     const finish = () => {
       if (settled) return;
       settled = true;
-      programmaticScrollDepth = Math.max(0, programmaticScrollDepth - 1);
-      resolve();
+      const release = () => {
+        programmaticScrollDepth = Math.max(0, programmaticScrollDepth - 1);
+        syncForwardScrollPeakFromCurrent(smoother);
+        resolve();
+      };
+      if (gracePeriodMs > 0) {
+        window.setTimeout(release, gracePeriodMs);
+      } else {
+        release();
+      }
     };
     if (smoother) {
       gsap.to(smoother, {
@@ -295,21 +291,6 @@ function animateScrollTo(
   });
 }
 
-async function waitForSceneTyping(
-  scene: HTMLElement,
-  timeoutMs: number
-): Promise<void> {
-  const t0 = performance.now();
-  while (performance.now() - t0 < timeoutMs) {
-    const p = sceneTypingPending.get(scene);
-    if (p) {
-      await p;
-      return;
-    }
-    await sleep(20);
-  }
-}
-
 function wordCountScene(scene: HTMLElement): number {
   let words = 0;
   scene.querySelectorAll<HTMLElement>(".scene-body .line").forEach((line) => {
@@ -325,12 +306,12 @@ function readDwellAfterTypingMs(
   sceneIndex = 0
 ): number {
   const words = wordCountScene(scene);
-  const base = reducedMotion ? 800 : 1900;
-  const perWord = reducedMotion ? 100 : 285;
-  const cap = isFinal ? 10000 : 7800;
+  const base = reducedMotion ? 1900 : 4800;
+  const perWord = reducedMotion ? 200 : 1000;
+  const cap = isFinal ? 24000 : 18400;
   const late = sceneIndex >= 3;
-  const bonus = late ? (reducedMotion ? 650 : 3100) : 0;
-  const capBoost = late && !isFinal ? (reducedMotion ? 1600 : 5200) : 0;
+  const bonus = late ? (reducedMotion ? 1500 : 7600) : 0;
+  const capBoost = late && !isFinal ? (reducedMotion ? 3800 : 12400) : 0;
   return Math.min(cap + capBoost, base + words * perWord + bonus);
 }
 
@@ -404,7 +385,9 @@ function syncAutoScrollButton(playing: boolean): void {
   ) as HTMLButtonElement | null;
   if (!btn) return;
   btn.setAttribute("aria-pressed", playing ? "true" : "false");
-  btn.textContent = playing ? "Pause auto-scroll" : "Resume auto-scroll";
+  const pauseLabel = btn.dataset.labelPause || "Pause auto-scroll";
+  const resumeLabel = btn.dataset.labelResume || "Resume auto-scroll";
+  btn.textContent = playing ? pauseLabel : resumeLabel;
 }
 
 function killProgrammaticScrollTweens(): void {
@@ -414,6 +397,7 @@ function killProgrammaticScrollTweens(): void {
   revealScrollTween = null;
   revealScrollProxy = null;
   programmaticScrollDepth = 0;
+  syncForwardScrollPeakFromCurrent(autoScrollSmootherRef);
 }
 
 function stopAutoScrollFromUser(): void {
@@ -439,7 +423,7 @@ async function runAutoScrollSequence(
 
   const scrollDur = reducedMotion ? 0.65 : 3.1;
 
-  const enterTopMs = reducedMotion ? 550 : 1750;
+  const enterTopMs = reducedMotion ? 300 : 650;
   await sleep(enterTopMs);
   if (runId !== autoScrollRunId || !autoScrollWantsOn) return;
 
@@ -457,16 +441,6 @@ async function runAutoScrollSequence(
     const sceneIndex = idx - 1;
     if (sceneIndex >= 0 && sceneIndex < ctx.scenes.length) {
       const scene = ctx.scenes[sceneIndex]!;
-      await waitForSceneTyping(
-        scene,
-        reducedMotion
-          ? 5500
-          : sceneIndex >= 3
-            ? 23500
-            : 15000
-      );
-      if (runId !== autoScrollRunId || !autoScrollWantsOn) return;
-
       const final = sceneIndex === ctx.scenes.length - 1;
       await sleep(readDwellAfterTypingMs(scene, final, sceneIndex));
       if (runId !== autoScrollRunId || !autoScrollWantsOn) return;
@@ -488,7 +462,9 @@ function wireAutoScrollUi(ctx: AutoScrollContext): void {
   const fromUi = (t: EventTarget | null) => {
     const el = t as HTMLElement | null;
     return Boolean(
-      el?.closest?.("#auto-scroll-ui") || el?.closest?.("#hire-me-ui")
+      el?.closest?.("#auto-scroll-ui") ||
+        el?.closest?.("#hire-me-ui") ||
+        el?.closest?.("#timeline-nav")
     );
   };
 
@@ -533,8 +509,6 @@ function wireAutoScrollUi(ctx: AutoScrollContext): void {
     void (async () => {
       await animateScrollTo(ctx.smoother, y, dur);
       ScrollTrigger.update();
-      const finalScene = ctx.scenes[ctx.scenes.length - 1];
-      if (finalScene) void playSceneTyping(finalScene);
     })();
   });
 
@@ -575,7 +549,7 @@ function startInitialAutoScroll(): void {
 }
 
 function holdForSceneIndex(i: number): number {
-  return i < 3 ? 0.58 : 1.24;
+  return i < 3 ? 0.72 : 1.48;
 }
 
 function stepForSceneIndex(i: number, enter: number, exit: number): number {
@@ -586,6 +560,21 @@ function t0ForSceneIndex(i: number, enter: number, exit: number): number {
   let t = 0;
   for (let j = 0; j < i; j++) t += stepForSceneIndex(j, enter, exit);
   return t;
+}
+
+function closestSceneIndex(progress: number, targets: number[]): number {
+  let closest = 0;
+  let closestDistance = Number.POSITIVE_INFINITY;
+
+  targets.forEach((target, index) => {
+    const distance = Math.abs(target - progress);
+    if (distance < closestDistance) {
+      closest = index;
+      closestDistance = distance;
+    }
+  });
+
+  return closest;
 }
 
 function setupStory(): void {
@@ -604,6 +593,7 @@ function setupStory(): void {
       normalizeScroll: true,
     });
   }
+  autoScrollSmootherRef = smoother;
 
   const scenes = Array.from(
     stage.querySelectorAll<HTMLElement>(".scene")
@@ -612,8 +602,8 @@ function setupStory(): void {
   if (!N) return;
 
   scenes.forEach((s) => {
-    gsap.set(s, { autoAlpha: 0, scale: 0.4, filter: "blur(16px)" });
-    resetSceneExtras(s);
+    gsap.set(s, { autoAlpha: 0, scale: 0.4, filter: "blur(16px)", zIndex: 0 });
+    fillSceneLines(s);
   });
 
   const ENTER = 1.05;
@@ -633,6 +623,34 @@ function setupStory(): void {
     (v, idx, arr) => idx === 0 || Math.abs(v - arr[idx - 1]) > 0.008
   );
 
+  const nav = document.getElementById("timeline-nav");
+  const navFill = document.getElementById("timeline-fill");
+  const navButtons = nav
+    ? Array.from(
+        nav.querySelectorAll<HTMLButtonElement>("[data-timeline-target]")
+      )
+    : [];
+
+  if (navFill) {
+    gsap.set(navFill, { scaleY: 0, transformOrigin: "top center" });
+  }
+
+  let activeNavIdx = -1;
+  const syncNavActive = (sceneIdx: number) => {
+    if (!navButtons.length) return;
+    if (sceneIdx === activeNavIdx) return;
+    activeNavIdx = sceneIdx;
+    navButtons.forEach((b, i) => {
+      if (i === sceneIdx) {
+        b.classList.add("is-active");
+        b.setAttribute("aria-current", "step");
+      } else {
+        b.classList.remove("is-active");
+        b.removeAttribute("aria-current");
+      }
+    });
+  };
+
   const heroEl = document.getElementById("hero-intro");
   const hint = document.getElementById("scroll-hint");
   const firstSceneProgress = sectionSnapProgress[0] ?? 0.04;
@@ -645,15 +663,35 @@ function setupStory(): void {
     gsap.set(heroEl, { autoAlpha: 1 });
   }
 
+  let activeLayerIdx = -1;
+  const syncSceneLayers = (activeIdx: number) => {
+    if (activeIdx === activeLayerIdx) return;
+    activeLayerIdx = activeIdx;
+
+    scenes.forEach((scene, index) => {
+      const distance = Math.abs(index - activeIdx);
+      gsap.set(scene, {
+        zIndex: index === activeIdx ? N + 2 : Math.max(0, N - distance),
+      });
+    });
+  };
+
   const master = gsap.timeline({
     defaults: { ease: "none" },
     scrollTrigger: {
       trigger: "#scroll-driver",
       start: "top top",
       end: "bottom bottom",
-      scrub: 2.5,
+      scrub: reducedMotion ? true : 0.35,
       invalidateOnRefresh: true,
       onUpdate: (self) => {
+        const sceneIdx = closestSceneIndex(
+          self.progress,
+          sectionSnapProgress
+        );
+        syncSceneLayers(sceneIdx);
+        syncNavActive(sceneIdx);
+
         if (!heroEl) return;
         const p = self.progress;
         const alpha = p <= 0 ? 1 : p >= heroFadeEnd ? 0 : 1 - p / heroFadeEnd;
@@ -692,18 +730,130 @@ function setupStory(): void {
       t0
     );
 
-    const bg = scene.querySelector<HTMLElement>(".scene-bg");
-    if (bg) {
+    const visual = scene.querySelector<HTMLElement>(".scene-bg");
+    if (visual) {
       master.fromTo(
-        bg,
-        { scale: 0.95, opacity: 0.4 },
+        visual,
         {
-          scale: 1.18,
-          opacity: 0.9,
+          scale: 0.98,
+          opacity: 0.18,
+          transformOrigin: "50% 100%",
+        },
+        {
+          scale: 1.02,
+          opacity: sceneVisualOpacity(visual),
           duration: ENTER + HOLD,
           ease: "power1.inOut",
+          transformOrigin: "50% 100%",
         },
         t0
+      );
+    }
+
+    const revealStart = t0 + ENTER * 0.55;
+    const revealSpan = ENTER * 0.45 + HOLD * 0.35;
+
+    const panel = scene.querySelector<HTMLElement>(".scene-body-panel");
+    if (panel) {
+      master.fromTo(
+        panel,
+        {
+          opacity: 0,
+          y: 18,
+          scale: 0.995,
+          filter: "blur(12px)",
+          clipPath: "inset(0% 0% 12% 0%)",
+        },
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          filter: "blur(0px)",
+          clipPath: "inset(0% 0% 0% 0%)",
+          duration: revealSpan,
+          ease: "power3.out",
+        },
+        revealStart
+      );
+    }
+
+    const chipRows = scene.querySelectorAll<HTMLElement>(".chip-row");
+    if (chipRows.length) {
+      master.fromTo(
+        chipRows,
+        { opacity: 0, y: 10 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: revealSpan * 0.7,
+          ease: "power2.out",
+        },
+        revealStart + revealSpan * 0.3
+      );
+    }
+
+    const extras = scene.querySelector<HTMLElement>(".extras");
+    if (extras) {
+      master.fromTo(
+        extras,
+        { opacity: 0, y: 16 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: revealSpan * 0.7,
+          ease: "power2.out",
+        },
+        revealStart + revealSpan * 0.35
+      );
+    }
+
+    const principles = scene.querySelectorAll<HTMLElement>("[data-principle]");
+    if (principles.length) {
+      master.fromTo(
+        principles,
+        { opacity: 0, y: 20 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: revealSpan * 0.6,
+          stagger: revealSpan * 0.05,
+          ease: "power2.out",
+        },
+        revealStart + revealSpan * 0.3
+      );
+    }
+
+    const finalCta = scene.querySelector<HTMLElement>("#final-cta");
+    if (finalCta) {
+      master.fromTo(
+        finalCta,
+        { opacity: 0, y: 20, scale: 0.9 },
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          duration: revealSpan * 0.7,
+          ease: "back.out(1.6)",
+        },
+        revealStart + revealSpan * 0.4
+      );
+    }
+
+    const inlineCopyButtons = scene.querySelectorAll<HTMLElement>(
+      "[data-inline-copy-email]"
+    );
+    if (inlineCopyButtons.length) {
+      master.fromTo(
+        inlineCopyButtons,
+        { opacity: 0, y: 8, scale: 0.94 },
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          duration: revealSpan * 0.6,
+          ease: "back.out(1.8)",
+        },
+        revealStart + revealSpan * 0.45
       );
     }
 
@@ -724,31 +874,6 @@ function setupStory(): void {
 
   master.to({}, { duration: lastHold * 0.45 }, totalDur);
 
-  scenes.forEach((scene, i) => {
-    const t0 = t0ForSceneIndex(i, ENTER, EXIT);
-    const HOLD = holdForSceneIndex(i);
-    const typingStart = t0 + ENTER * 0.3;
-    const typingEnd = t0 + ENTER + HOLD * 0.99;
-
-    ScrollTrigger.create({
-      trigger: "#scroll-driver",
-      start: () => {
-        const mast = master.scrollTrigger!;
-        const span = mast.end - mast.start;
-        return mast.start + (typingStart / masterTotal) * span;
-      },
-      end: () => {
-        const mast = master.scrollTrigger!;
-        const span = mast.end - mast.start;
-        return mast.start + (typingEnd / masterTotal) * span;
-      },
-      onEnter: () => playSceneTyping(scene),
-      onEnterBack: () => playSceneTyping(scene),
-      onLeave: () => freezeSceneTyping(scene),
-      onLeaveBack: () => resetSceneTyping(scene),
-    });
-  });
-
   const progressBar = document.getElementById("nav-progress");
   if (progressBar) {
     gsap.to(progressBar, {
@@ -763,6 +888,50 @@ function setupStory(): void {
     });
   }
 
+  if (navFill) {
+    gsap.to(navFill, {
+      scaleY: 1,
+      ease: "none",
+      scrollTrigger: {
+        trigger: "#scroll-driver",
+        start: "top top",
+        end: "bottom bottom",
+        scrub: true,
+      },
+    });
+  }
+
+  navButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.timelineTarget);
+      if (Number.isNaN(idx) || idx < 0 || idx >= N) return;
+      const targetProgress = sectionSnapProgress[idx];
+      if (targetProgress == null) return;
+
+      killProgrammaticScrollTweens();
+      autoScrollWantsOn = false;
+      autoScrollRunId++;
+      syncAutoScrollButton(false);
+
+      const st = master.scrollTrigger;
+      if (!st) return;
+      const y = progressToScrollY(
+        st,
+        gsap.utils.clamp(0, 1, targetProgress)
+      );
+      const dur = reducedMotion ? 0.5 : 1.0;
+      const grace = reducedMotion ? 200 : 650;
+      void (async () => {
+        await animateScrollTo(smoother, y, dur, grace);
+        ScrollTrigger.update();
+        const stNow = master.scrollTrigger;
+        if (stNow) master.progress(stNow.progress, false);
+        syncSceneLayers(idx);
+        syncNavActive(idx);
+      })();
+    });
+  });
+
   wireAutoScrollUi({
     master,
     smoother,
@@ -770,7 +939,18 @@ function setupStory(): void {
     snapProgressTargets,
   });
 
+  wireForwardOnlyUserScroll(smoother);
+
   ScrollTrigger.refresh();
+  syncForwardScrollPeakFromCurrent(smoother);
+  const mastStInit = master.scrollTrigger;
+  if (mastStInit) {
+    const p0 = mastStInit.progress;
+    const idx0 = closestSceneIndex(p0, sectionSnapProgress);
+    syncSceneLayers(idx0);
+    syncNavActive(idx0);
+  }
+
   window.addEventListener("resize", () => ScrollTrigger.refresh(), {
     passive: true,
   });
@@ -779,6 +959,7 @@ function setupStory(): void {
 async function boot(): Promise<void> {
   await new Promise<void>((r) => requestAnimationFrame(() => r()));
 
+  wireCopyEmailButtons();
   setupStory();
   await dismissLoader();
   await runHeroSequence();

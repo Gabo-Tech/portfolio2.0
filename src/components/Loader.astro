@@ -1,3 +1,14 @@
+---
+import { useTranslations, type Locale } from "../i18n/translations";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
 <div id="loader" class="loader" aria-hidden="true">
   <div class="loader-inner">
     <div class="loader-mark">
@@ -5,7 +16,7 @@
       <span class="dot"></span>
       <span class="dot"></span>
     </div>
-    <div class="loader-label">A Story Loading</div>
+    <div class="loader-label">{t.loaderLabel}</div>
     <div class="loader-bar"><span></span></div>
   </div>
 </div>

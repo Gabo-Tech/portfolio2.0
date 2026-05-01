@@ -4,7 +4,26 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   site: "https://webxites.com",
-  integrations: [sitemap()],
+  i18n: {
+    defaultLocale: "en",
+    locales: ["en", "de", "es"],
+    routing: {
+      prefixDefaultLocale: false,
+      redirectToDefaultLocale: false,
+    },
+  },
+  integrations: [
+    sitemap({
+      i18n: {
+        defaultLocale: "en",
+        locales: {
+          en: "en-US",
+          de: "de-DE",
+          es: "es-ES",
+        },
+      },
+    }),
+  ],
   vite: {
     plugins: [tailwindcss()],
   },

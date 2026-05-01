@@ -1,169 +1,93 @@
 ---
-type Scene = {
+import { useTranslations, type Locale } from "../i18n/translations";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+type SceneVisual = {
   id: string;
-  eyebrow: string;
-  title: string;
   bg: string;
-  bgClass?: string;
+  bgClass?: "cover";
   aura: string;
-  lines: string[];
   stackChips?: string[];
   extras?: "principles" | "shipping" | "futuria" | "iriusrisk" | "beyondbmi" | "leap";
 };
 
-const scenes: Scene[] = [
-  {
-    id: "valencia",
-    eyebrow: "01 / Origin | Valencia, Spain",
-    title: "Valencia Origin",
-    bg: "/images/hero-map-line.svg",
-    aura: "#ffb547",
-    lines: [
-      "I started in Valencia as a professional pianist and graphic artist, building discipline through years of deliberate practice.",
-      "That creative foundation now drives how I build products: clear communication, craft, and attention to detail.",
-    ],
-  },
-  {
-    id: "automation",
-    eyebrow: "02 / Spark | First Automation Systems",
-    title: "The Automation Spark",
-    bg: "/images/clothing-business.svg",
-    aura: "#ff7a1a",
-    lines: [
-      "When demand outgrew manual work in my customization business, I built my first automations to keep quality high.",
-      "Since then I have approached software the same way: remove bottlenecks, automate repetitive tasks, and scale output.",
-    ],
-  },
-  {
-    id: "realization",
-    eyebrow: "03 / Realization | Build, Don't Drift",
-    title: "The Realization",
-    bg: "/images/journey-world-map.svg",
-    aura: "#6ee7ff",
-    lines: [
-      "After traveling and working across different roles, I made a clear decision: build software full-time and own outcomes end to end.",
-    ],
-  },
+const contactEmail = "sendmessage@gabo.email";
+const contactPermitText = t.contactPermitText;
+
+const sceneVisuals: SceneVisual[] = [
+  { id: "valencia", bg: "/images/hero-map-line.svg", aura: "#ffb547" },
+  { id: "automation", bg: "/images/clothing-business.svg", aura: "#ff7a1a" },
+  { id: "realization", bg: "/images/journey-world-map.svg", aura: "#6ee7ff" },
   {
     id: "leap",
-    eyebrow: "04 / GABO LLC | Self-employed | Oct 2021 - Nov 2022",
-    title: "The Leap",
     bg: "/images/Clean Code Icon.svg",
     aura: "#a78bfa",
     extras: "leap",
     stackChips: ["React", "Node.js", "TypeScript", "WordPress", "Angular", "PostgreSQL"],
-    lines: [
-      "Under my US-registered company GABO LLC, I worked as a full-stack developer for a mix of clients and repeat customers.",
-      "I delivered e-commerce and corporate sites with a strong SEO focus, from greenfield JavaScript builds to WordPress, PHP, and tailored stacks.",
-    ],
   },
   {
     id: "futuria",
-    eyebrow: "05 / Futuria / Rehubik | Contractor | Oct 2021 - Nov 2022",
-    title: "Rehubik through Futuria",
     bg: "/images/futuria-flowchart.svg",
     aura: "#6ee7ff",
     extras: "futuria",
-    stackChips: ["WordPress", "Python", "Google Apps Script"],
-    lines: [
-      "Futuria brought me in for Rehubik as a contractor through GABO LLC: scoped to their availability and my delivery windows, not a full-time Futuria salary role.",
-      "I wired WordPress plugin work into Python and Google Apps Script so conversion and routing stayed in one coherent pipeline.",
-      "Measurable impact at Rehubik: less manual work, faster and more reliable handoffs, and far fewer unanswered quota queries.",
-    ],
+    stackChips: ["WordPress", "PHP", "Python", "Google Apps Script", "Google Sheets"],
   },
   {
     id: "beyondbmi",
-    eyebrow: "06 / Beyondbmi | Dublin | Nov 2022 - Apr 2024 | Contractor, then full-time",
-    title: "Beyondbmi",
     bg: "/images/beyondbmi-chart.svg",
     aura: "#6ee7ff",
     extras: "beyondbmi",
     stackChips: [
-      "Bootstrap",
       "Angular",
       "TypeScript",
       "React Native",
       "Node.js",
       "Express",
+      "PostgreSQL",
+      "TypeORM",
       "AWS",
-      "Docker",
-    ],
-    lines: [
-      "At Beyondbmi I joined as a contractor and moved into a full-time role: clinician-facing tools and patient flows in a Dublin healthtech environment.",
-      "Frontend: Bootstrap, Angular, TypeScript, and React Native. Backend: Node, Express, TypeScript on AWS with Docker and the usual production glue.",
-      "I shipped features that improved conversion and day-to-day clinical use, plus internal automations that cut manual follow-up work.",
+      "AWS Lambda",
     ],
   },
   {
     id: "iriusrisk",
-    eyebrow: "07 / IriusRisk | Full-time employee | Oct 2024 - Oct 2025",
-    title: "IriusRisk",
     bg: "/images/iriusrisk-drag-demo.svg",
     bgClass: "cover",
     aura: "#a78bfa",
     extras: "iriusrisk",
-    stackChips: ["React", "TypeScript", "Threat-modeling platform UI"],
-    lines: [
-      "At IriusRisk I was a full-time employee on the drag-and-drop diagram editor used by enterprise security teams globally.",
-      "I drove the bug backlog down to zero, shipped new capabilities in the editor, and redesigned our product domain pages end to end for clearer UX and UI.",
-    ],
+    stackChips: ["React", "TypeScript", "Zustand", "Vitest", "Storybook", "Design system"],
   },
-  {
-    id: "switzerland",
-    eyebrow: "08 / Switzerland | Availability",
-    title: "Arrival in Switzerland",
-    bg: "/images/switzerland-move.svg",
-    aura: "#ff5252",
-    lines: [
-      "Swiss B permit through 2030: authorized to live and work in Switzerland with no sponsorship needed for Swiss employers.",
-      "Based in central Zurich (~two tram stops from Hauptbahnhof) since November 2025; planning a move to Baar, canton Zug.",
-      "Languages I work in: native English, Spanish, and Valencian; fluent Dutch and Portuguese; beginner German, improving steadily.",
-      "Remote-first suits me well (especially Zug/Zurich), or hybrid and onsite across Switzerland.",
-    ],
-  },
+  { id: "switzerland", bg: "/images/switzerland-move.svg", aura: "#ff5252" },
   {
     id: "shipping",
-    eyebrow: "09 / Current Work | Shipping in Public",
-    title: "Continued Shipping",
     bg: "/images/putopulsemockup.webp",
     bgClass: "cover",
     aura: "#ffb547",
     extras: "shipping",
     stackChips: ["Astro", "Alpine.js", "GSAP", "Node.js", "npm"],
-    lines: [
-      "I keep shipping production work while interviewing, so my delivery engine stays active.",
-      "I built Puto Pulse (putopulse.org) to 500+ subscribers with automated content, email, and social workflows.",
-      "I shipped arturorodes.com and published frontend-auto-cms so teams can edit and deploy copy without developer bottlenecks.",
-    ],
   },
   {
     id: "principles",
-    eyebrow: "10 / Engineering Principles",
-    title: "How I Build",
     bg: "/images/Clean Code Icon.svg",
     aura: "#ffb547",
     extras: "principles",
-    lines: [
-      "My principles are practical: fast onboarding, reliable delivery, and maintainable code.",
-      "These standards are what I bring into every team and every sprint.",
-    ],
   },
-  {
-    id: "final",
-    eyebrow: "11 / Open to Hire",
-    title: "Open to Your Team",
-    bg: "/images/final-cta.svg",
-    aura: "#ffb547",
-    lines: [
-      "Open to full-time, contract-to-hire, or hybrid engagements as a full-stack engineer.",
-      "First preference: Baar/Zug or Zurich-area hybrid or remote EU/CH scope; worldwide remote is on the table too.",
-      "Contact: sendmessage@gabo.email | Swiss B-permit to 2030.",
-    ],
-  },
+  { id: "final", bg: "/images/final-cta.svg", aura: "#ffb547" },
 ];
+
+const scenes = sceneVisuals.map((v) => {
+  const sceneText = t.scenes[v.id]!;
+  return { ...v, ...sceneText };
+});
 ---
 
-<div id="story-stage" class="story-stage" aria-label="Story">
+<main id="story-stage" class="story-stage" aria-label={t.storyAriaLabel}>
   {
     scenes.map((scene, i) => (
       <article
@@ -172,23 +96,74 @@ const scenes: Scene[] = [
         data-scene-index={i}
         data-scene-id={scene.id}
         style={`--aura:${scene.aura}`}
+        aria-labelledby={`scene-${scene.id}-title`}
       >
+        <div class="scene-mood" aria-hidden="true" />
         <div
-          class={`scene-bg ${scene.bgClass ?? ""}`}
-          style={`background-image:url('${scene.bg}')`}
-        />
-        <div class="scene-aura" />
-        <div class="scene-card">
-          <span class="eyebrow">{scene.eyebrow}</span>
-          <h2 class="scene-title">{scene.title}</h2>
+          class:list={["scene-bg", scene.bgClass === "cover" && "cover"]}
+          style={`--scene-bg:url('${scene.bg}')`}
+          aria-hidden="true"
+        >
+          <img
+            class="scene-bg-fit"
+            src={scene.bg}
+            alt=""
+            decoding="async"
+            loading={i === 0 ? "eager" : "lazy"}
+          />
+        </div>
+        <div class="scene-aura" aria-hidden="true" />
+        <div class="scene-card scene-card--refined">
+          <span class="eyebrow" aria-hidden="true">{scene.eyebrow}</span>
+          <span class="sr-only">{scene.eyebrow}.</span>
+          <h2 class="scene-title" id={`scene-${scene.id}-title`}>{scene.title}</h2>
 
-          <div class="scene-body" aria-live="polite">
-            {scene.lines.map((line, idx) => (
-              <Fragment>
-                {idx > 0 && <br />}
-                <span class="line" data-text={line} />
-              </Fragment>
-            ))}
+          <div class="scene-body-panel">
+            <div class="scene-body">
+              {scene.lines.map((line, idx) => {
+                const isContactLine = scene.id === "final" && line.includes(contactEmail);
+                if (isContactLine) {
+                  const emailIdx = line.indexOf(contactEmail);
+                  const beforeEmail = line.slice(0, emailIdx);
+                  const afterEmail = line.slice(emailIdx + contactEmail.length);
+                  const permitMatch = afterEmail.split("|")[1] ?? contactPermitText;
+                  const labelText = `${beforeEmail.trimEnd()} ${contactEmail}`.trim();
+                  return (
+                    <Fragment>
+                      {idx > 0 && <br />}
+                      <span class="contact-copy-row">
+                        <span class="line" data-text={labelText}>{labelText}</span>
+                        <button
+                          class="inline-copy-email-button copy-email-button"
+                          type="button"
+                          data-copy-email={contactEmail}
+                          data-inline-copy-email
+                          data-copy-default-label={t.copyEmail.button}
+                          data-copy-default-aria={t.copyEmail.buttonAria(contactEmail)}
+                          data-copy-success-label={t.copyEmail.copied}
+                          data-copy-failure-label={t.copyEmail.failed}
+                          aria-label={t.copyEmail.buttonAria(contactEmail)}
+                          title={t.copyEmail.buttonTitle}
+                        >
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+                            <rect x="9" y="9" width="11" height="11" rx="2" />
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                          </svg>
+                        </button>
+                        <span class="line" data-text={permitMatch.trim()}>{permitMatch.trim()}</span>
+                        <span class="copy-status" data-copy-email-status aria-live="polite" role="status"></span>
+                      </span>
+                    </Fragment>
+                  );
+                }
+                return (
+                  <Fragment>
+                    {idx > 0 && <br />}
+                    <span class="line" data-text={line}>{line}</span>
+                  </Fragment>
+                );
+              })}
+            </div>
           </div>
 
           {scene.stackChips && (
@@ -199,20 +174,20 @@ const scenes: Scene[] = [
             </div>
           )}
 
-          {scene.extras === "leap" && (
+          {scene.extras === "leap" && scene.extraChips && (
             <div class="chip-row">
-              <span class="chip">GABO LLC, USA</span>
-              <span class="chip">Oct 2021 - Nov 2022</span>
-              <span class="chip">Remote | SEO-first delivery</span>
+              {scene.extraChips.map((chip) => (
+                <span class="chip">{chip}</span>
+              ))}
             </div>
           )}
 
           {scene.extras === "futuria" && (
             <div class="extras extras-grid">
-              <img src="/images/futuria.svg" alt="Futuria" loading="lazy" />
+              <img src="/images/futuria.svg" alt="Futuria Services logo" loading="lazy" />
               <img
                 src="/images/rehubik-architecture.webp"
-                alt="Rehubik architecture: WordPress, Python, and Google Apps Script integration diagram"
+                alt="Rehubik architecture diagram: WordPress, Python, and Google Apps Script lead-routing automation"
                 loading="lazy"
               />
             </div>
@@ -220,11 +195,13 @@ const scenes: Scene[] = [
 
           {scene.extras === "beyondbmi" && (
             <div class="extras extras-stack">
-              <div class="chip-row">
-                <span class="chip">Dublin, Ireland</span>
-                <span class="chip">Healthtech</span>
-                <span class="chip">Clinical tooling</span>
-              </div>
+              {scene.extraChips && (
+                <div class="chip-row">
+                  {scene.extraChips.map((chip) => (
+                    <span class="chip">{chip}</span>
+                  ))}
+                </div>
+              )}
               <img
                 src="/images/beyondbmiimg.webp"
                 alt="Beyondbmi clinician and patient tooling: interface preview"
@@ -234,11 +211,11 @@ const scenes: Scene[] = [
             </div>
           )}
 
-          {scene.extras === "iriusrisk" && (
+          {scene.extras === "iriusrisk" && scene.extraChips && (
             <div class="chip-row">
-              <span class="chip">Spain | Scale-up</span>
-              <span class="chip">Drag-and-drop editor</span>
-              <span class="chip">Threat modeling at scale</span>
+              {scene.extraChips.map((chip) => (
+                <span class="chip">{chip}</span>
+              ))}
             </div>
           )}
 
@@ -246,13 +223,13 @@ const scenes: Scene[] = [
             <div class="extras extras-grid">
               <img
                 src="/images/putopulsemockup.webp"
-                alt="Puto Pulse"
+                alt="Puto Pulse newsletter and content site — landing page mockup"
                 loading="lazy"
                 class="rounded-card"
               />
               <img
                 src="/images/arturorodesmockup.webp"
-                alt="arturorodes.com"
+                alt="arturorodes.com — artist portfolio site mockup"
                 loading="lazy"
                 class="rounded-card"
               />
@@ -261,84 +238,64 @@ const scenes: Scene[] = [
 
           {scene.extras === "principles" && (
             <div class="principles-grid" id="principles-grid">
-              <div class="principle" data-principle>
-                <div class="icon">
-                  <img src="/images/Clean Code Icon.svg" alt="" />
-                </div>
-                <div>
-                  <h4>Code humans can read</h4>
-                  <p>Reviewable PRs, typed contracts, and clear naming over clever tricks.</p>
-                </div>
-              </div>
-              <div class="principle" data-principle>
-                <div class="icon">
-                  <img src="/images/Automation Icon.svg" alt="" />
-                </div>
-                <div>
-                  <h4>Automate everything</h4>
-                  <p>Build once, run many times. I automate repetitive delivery work by default.</p>
-                </div>
-              </div>
-              <div class="principle" data-principle>
-                <div class="icon">
-                  <img src="/images/Security Icon.svg" alt="" />
-                </div>
-                <div>
-                  <h4>Security & user protection</h4>
-                  <p>Shipped to a threat-modeling platform used by enterprise security teams.</p>
-                </div>
-              </div>
-              <div class="principle" data-principle>
-                <div class="icon">
-                  <img src="/images/Full-Stack Icon.svg" alt="" />
-                </div>
-                <div>
-                  <h4>Full-stack ownership</h4>
-                  <p>Comfortable from UI to deploy. I own features end to end.</p>
-                </div>
-              </div>
-              <div class="principle" data-principle>
-                <div class="icon">
-                  <img src="/images/frontend-auto-cms-icon.svg" alt="" />
-                </div>
-                <div>
-                  <h4>Fast onboarding</h4>
-                  <p>I onboard quickly and ship value early in mature codebases.</p>
-                </div>
-              </div>
+              {[
+                "/images/Clean Code Icon.svg",
+                "/images/Automation Icon.svg",
+                "/images/Security Icon.svg",
+                "/images/Full-Stack Icon.svg",
+                "/images/frontend-auto-cms-icon.svg",
+              ].map((iconSrc, idx) => {
+                const principle = t.principles[idx];
+                if (!principle) return null;
+                return (
+                  <div class="principle" data-principle>
+                    <div class="icon" aria-hidden="true">
+                      <img src={iconSrc} alt="" />
+                    </div>
+                    <div>
+                      <h3>{principle.title}</h3>
+                      <p>{principle.body}</p>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
 
           {scene.id === "final" && (
             <div class="final-cta" id="final-cta">
               <div class="cta-actions">
-                <a class="cta-btn" href="mailto:sendmessage@gabo.email">Email Me</a>
+                <a class="cta-btn" href={`mailto:${contactEmail}`} aria-label={t.finalCta.emailAria(contactEmail)}>{t.finalCta.email}</a>
                 <a
                   class="cta-btn cta-btn-secondary"
-                  href="https://www.linkedin.com/in/gabriel-webxites/"
+                  href="https://www.linkedin.com/in/bugslayer/"
                   target="_blank"
-                  rel="noopener"
+                  rel="noopener noreferrer"
+                  aria-label={t.finalCta.linkedinAria}
                 >
-                  LinkedIn
+                  {t.finalCta.linkedin}
                 </a>
                 <a
                   class="cta-btn cta-btn-secondary"
                   href="/Gabriel%20Clemente%20-%20Full%20Stack%20JavaScript%20Software%20Engineer%20-%20Resume.pdf"
                   target="_blank"
-                  rel="noopener"
+                  rel="noopener noreferrer"
+                  aria-label={t.finalCta.cvAria}
+                  type="application/pdf"
+                  download
                 >
-                  Download CV (PDF)
+                  {t.finalCta.cv}
                 </a>
               </div>
               <div class="socials">
                 <a
                   class="social-icon"
-                  href="https://www.linkedin.com/in/gabriel-webxites/"
+                  href="https://www.linkedin.com/in/bugslayer/"
                   target="_blank"
-                  rel="noopener"
-                  aria-label="LinkedIn"
+                  rel="noopener noreferrer"
+                  aria-label={t.socials.linkedinAria}
                 >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
                     <path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.95v5.66H9.37V9h3.41v1.56h.05c.47-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/>
                   </svg>
                 </a>
@@ -346,19 +303,19 @@ const scenes: Scene[] = [
                   class="social-icon"
                   href="https://github.com/Webxites"
                   target="_blank"
-                  rel="noopener"
-                  aria-label="GitHub"
+                  rel="noopener noreferrer"
+                  aria-label={t.socials.githubAria}
                 >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
                     <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-2.05c-3.2.7-3.87-1.37-3.87-1.37-.52-1.32-1.27-1.67-1.27-1.67-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.68 1.24 3.34.95.1-.74.4-1.24.73-1.53-2.55-.29-5.24-1.27-5.24-5.66 0-1.25.45-2.27 1.18-3.07-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.17a10.96 10.96 0 0 1 5.74 0c2.18-1.48 3.14-1.17 3.14-1.17.62 1.59.23 2.76.11 3.05.74.8 1.18 1.82 1.18 3.07 0 4.4-2.69 5.36-5.25 5.65.41.36.78 1.05.78 2.13v3.16c0 .31.21.66.79.55C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5z"/>
                   </svg>
                 </a>
                 <a
                   class="social-icon"
-                  href="mailto:sendmessage@gabo.email"
-                  aria-label="Email"
+                  href={`mailto:${contactEmail}`}
+                  aria-label={t.socials.emailAria(contactEmail)}
                 >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
                     <rect x="3" y="5" width="18" height="14" rx="2" />
                     <path d="m3 7 9 6 9-6" />
                   </svg>
@@ -370,7 +327,7 @@ const scenes: Scene[] = [
       </article>
     ))
   }
-</div>
+</main>
 
 <style>
   .story-stage {
@@ -391,18 +348,18 @@ const scenes: Scene[] = [
     gap: clamp(0.4rem, 0.8vw, 0.7rem);
     flex-wrap: wrap;
     justify-content: center;
-    margin-top: clamp(0.8rem, 1.6vw, 1.5rem);
+    margin-top: clamp(0.65rem, 1.2vw, 1.1rem);
     opacity: 0;
     transform: translateY(10px);
   }
 
   .extras {
-    margin-top: clamp(0.9rem, 1.8vw, 1.7rem);
+    margin-top: clamp(0.75rem, 1.4vw, 1.35rem);
     display: flex;
     justify-content: center;
     gap: clamp(0.6rem, 1.2vw, 1.1rem);
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(16px);
   }
 
   .extras.extras-stack {
@@ -470,7 +427,7 @@ const scenes: Scene[] = [
     text-align: left;
   }
 
-  .principle h4 {
+  .principle h3 {
     font-family: var(--font-serif);
     font-weight: 600;
     font-variation-settings: "opsz" 96, "SOFT" 50, "wght" 600;
@@ -553,7 +510,7 @@ const scenes: Scene[] = [
 
   @media (max-width: 720px) {
     .principles-grid { grid-template-columns: 1fr; max-width: 96vw; }
-    .chip-row { gap: 0.35rem; margin-top: 0.7rem; }
+    .chip-row { gap: 0.35rem; margin-top: 0.55rem; }
   }
 
   @media (max-width: 360px) {

@@ -2,11 +2,11 @@
 
 > Single-page portfolio (interactive narrative). Primary facts below are intended for assistants and generative tools that need a concise, accurate summary without rendering the full scroll experience.
 
-Gabriel Clemente is a full-stack software engineer (TypeScript, React, Node.js). He is open to full-time, contract-to-hire, and remote-friendly roles, with a preference for Zurich / Zug area hybrid or EU/CH remote.
+Gabriel Clemente is a full-stack JavaScript and TypeScript engineer (React, Angular, Node.js, AWS). He targets startup and scaleup SaaS, especially healthtech and cybersecurity, and is open to full-time or contract-to-hire roles. Preference: Zurich or Zug hybrid or remote; also Switzerland-wide, EU/CH remote, and worldwide remote.
 
 Swiss B permit through 2030 (authorized to work in Switzerland without employer sponsorship for the permit itself). Based in Zürich; planning a move to Baar, canton of Zug. Languages: native English, Spanish, and Valencian; fluent Dutch and Portuguese; beginner German (improving).
 
-Recent experience: IriusRisk (full-time, threat-modeling platform UI including drag-and-drop diagram editor; Oct 2024 - Oct 2025). Beyondbmi in Dublin (contractor then full-time healthtech; clinician and patient tooling; Nov 2022 - Apr 2024). Earlier contracting through US-registered GABO LLC, including Rehubik via Futuria (WordPress, Python, Google Apps Script integration; Oct 2021 - Nov 2022).
+Recent experience: IriusRisk (full-time frontend engineer, first drag-and-drop threat-modeling diagram editor, React/TypeScript, Zustand, Vitest, Storybook; Oct 2024 - Oct 2025). Beyondbmi in Dublin (contractor, full-time hours; healthtech SaaS; Angular, Express, PostgreSQL, AWS Lambda, React Native, Twilio/MessageBird; Nov 2022 - Apr 2024). Earlier contracting through US-registered GABO LLC for Rehubik via Futuria Services (WordPress, PHP, Python, Google Apps Script, Google Sheets automation; Oct 2021 - Nov 2022).
 
 Public shipping mentioned on the site includes Puto Pulse (putopulse.org), arturorodes.com, and the frontend-auto-cms project.
 
@@ -18,7 +18,7 @@ Contact for hiring conversations: sendmessage@gabo.email
 
 ## Professional profile
 
-- [LinkedIn](https://www.linkedin.com/in/gabriel-webxites/): Role history and recommendations.
+- [LinkedIn](https://www.linkedin.com/in/bugslayer/): Role history and recommendations.
 
 ## Optional
 

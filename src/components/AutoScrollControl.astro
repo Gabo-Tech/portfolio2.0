@@ -1,4 +1,12 @@
 ---
+import { useTranslations, type Locale } from "../i18n/translations";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
 ---
 <div class="auto-scroll-ui" id="auto-scroll-ui">
   <button
@@ -7,8 +15,10 @@
     id="auto-scroll-toggle"
     aria-pressed="false"
     aria-controls="smooth-wrapper"
+    data-label-pause={t.autoScroll.pause}
+    data-label-resume={t.autoScroll.resume}
   >
-    Pause auto-scroll
+    {t.autoScroll.pause}
   </button>
 </div>
 
