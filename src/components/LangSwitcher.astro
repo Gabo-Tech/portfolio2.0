@@ -64,13 +64,15 @@ const shortLabels: Record<Locale, string> = {
 <style>
   .lang-switcher {
     position: fixed;
-    top: clamp(0.6rem, 2vh, 1.25rem);
-    left: clamp(0.6rem, 2vw, 1.25rem);
+    top: var(--header-control-top);
+    left: var(--header-control-x);
     z-index: 95;
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    padding: clamp(0.4rem, 0.7vw, 0.5rem) clamp(0.7rem, 1.1vw, 0.95rem);
+    height: var(--header-control-h);
+    padding: 0 clamp(0.7rem, 1.1vw, 0.95rem);
+    box-sizing: border-box;
     border-radius: 999px;
     border: 1px solid color-mix(in oklab, var(--rim) 12%, transparent);
     background:
@@ -127,7 +129,7 @@ const shortLabels: Record<Locale, string> = {
     .lang-switcher {
       top: 0.6rem;
       left: 0.6rem;
-      padding: 0.3rem 0.65rem;
+      padding: 0 0.65rem;
     }
   }
 </style>

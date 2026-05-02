@@ -19,9 +19,12 @@ const t = useTranslations(lang);
 <style>
   .hire-me-ui {
     position: fixed;
-    top: clamp(0.6rem, 2vh, 1.25rem);
-    right: clamp(0.6rem, 2vw, 1.25rem);
+    top: var(--header-control-top);
+    right: var(--header-control-x);
     z-index: 95;
+    height: var(--header-control-h);
+    display: inline-flex;
+    align-items: center;
     pointer-events: auto;
   }
 
@@ -31,6 +34,8 @@ const t = useTranslations(lang);
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
+    height: var(--header-control-h);
+    box-sizing: border-box;
     font-family: var(--font-display);
     font-weight: 600;
     font-size: clamp(0.78rem, 0.94vw, 1rem);
@@ -38,7 +43,7 @@ const t = useTranslations(lang);
     text-decoration: none;
     margin: 0;
     appearance: none;
-    padding: clamp(0.6rem, 1.1vw, 0.8rem) clamp(1rem, 1.6vw, 1.35rem);
+    padding: 0 clamp(1rem, 1.6vw, 1.35rem);
     border-radius: 999px;
     border: 1px solid color-mix(in oklab, white 28%, transparent);
     background:

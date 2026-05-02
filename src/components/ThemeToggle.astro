@@ -77,9 +77,10 @@ const t = useTranslations(lang);
 <style>
   .theme-toggle {
     position: fixed;
-    top: clamp(0.6rem, 2vh, 1.25rem);
-    left: calc(clamp(0.6rem, 2vw, 1.25rem) + 9.5rem);
+    top: var(--header-control-top);
+    left: calc(var(--header-control-x) + 9.5rem);
     z-index: 95;
+    height: var(--header-control-h);
     appearance: none;
     border: none;
     padding: 0;
@@ -87,6 +88,8 @@ const t = useTranslations(lang);
     background: transparent;
     cursor: pointer;
     pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
   }
 
   .theme-toggle:focus {
@@ -98,9 +101,10 @@ const t = useTranslations(lang);
     display: inline-flex;
     align-items: center;
     justify-content: space-between;
-    width: clamp(3.1rem, 4.4vw, 3.6rem);
-    height: clamp(1.55rem, 2.2vw, 1.85rem);
-    padding: 0 0.42rem;
+    width: clamp(4rem, 5.4vw, 4.7rem);
+    height: var(--header-control-h);
+    box-sizing: border-box;
+    padding: 0 0.5rem;
     border-radius: 999px;
     border: 1px solid color-mix(in oklab, var(--rim) 14%, transparent);
     background:
@@ -120,10 +124,10 @@ const t = useTranslations(lang);
   .theme-toggle-thumb {
     position: absolute;
     top: 50%;
-    left: 0.18rem;
+    left: 0.2rem;
     transform: translateY(-50%);
-    width: clamp(1.2rem, 1.65vw, 1.4rem);
-    height: clamp(1.2rem, 1.65vw, 1.4rem);
+    width: clamp(1.5rem, 1.9vw, 1.8rem);
+    height: clamp(1.5rem, 1.9vw, 1.8rem);
     border-radius: 999px;
     background: linear-gradient(
       180deg,
@@ -138,7 +142,7 @@ const t = useTranslations(lang);
   }
 
   :root[data-theme="dark"] .theme-toggle-thumb {
-    transform: translate(calc(100% + 0.42rem), -50%);
+    transform: translate(calc(100% + 0.5rem), -50%);
   }
 
   .icon {

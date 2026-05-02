@@ -32,6 +32,10 @@
   --hairline-warm: color-mix(in oklab, var(--color-accent) 38%, transparent);
   --hairline-soft: color-mix(in oklab, var(--rim) 14%, transparent);
   --glow-warm: 0 0 32px color-mix(in oklab, var(--color-accent) 22%, transparent);
+
+  --header-control-h: clamp(2.25rem, 2.8vw, 2.7rem);
+  --header-control-top: clamp(0.6rem, 2vh, 1.25rem);
+  --header-control-x: clamp(0.6rem, 2vw, 1.25rem);
 }
 
 @layer base {
