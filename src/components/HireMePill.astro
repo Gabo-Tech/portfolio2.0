@@ -18,10 +18,7 @@ const t = useTranslations(lang);
 
 <style>
   .hire-me-ui {
-    position: fixed;
-    top: var(--header-control-top);
-    right: var(--header-control-x);
-    z-index: 95;
+    flex-shrink: 0;
     height: var(--header-control-h);
     display: inline-flex;
     align-items: center;
@@ -96,10 +93,4 @@ const t = useTranslations(lang);
     outline-offset: 3px;
   }
 
-  @media (max-width: 720px) {
-    .hire-me-ui {
-      right: 0.75rem;
-      top: 0.75rem;
-    }
-  }
 </style>

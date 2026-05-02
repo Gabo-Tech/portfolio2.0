@@ -16,11 +16,15 @@ const lang = "de" as const;
   <Loader lang={lang} />
   <HeroIntro lang={lang} />
   <StoryStage lang={lang} />
-  <HireMePill lang={lang} />
+  <div class="site-header-controls" id="site-header-controls">
+    <div class="site-header-controls__start">
+      <LangSwitcher lang={lang} />
+      <ThemeToggle lang={lang} />
+    </div>
+    <HireMePill lang={lang} />
+  </div>
   <TimelineNav lang={lang} />
   <AutoScrollControl lang={lang} />
-  <LangSwitcher lang={lang} />
-  <ThemeToggle lang={lang} />
   <div class="nav-progress" id="nav-progress" aria-hidden="true"></div>
 
   <div id="smooth-wrapper">

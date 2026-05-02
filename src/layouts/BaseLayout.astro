@@ -336,6 +336,15 @@ const isDefaultRoot = lang === DEFAULT_LOCALE;
   </head>
   <body class="bg-ink-950 text-ink-50 antialiased">
     <a href="#story-stage" class="skip-link">{t.skipLink}</a>
+    <div
+      id="story-scroll-back-hint"
+      class="story-scroll-back-hint"
+      role="status"
+      aria-live="polite"
+      hidden
+    >
+      {t.storyScrollBackHint}
+    </div>
     <slot />
     <div class="grain" aria-hidden="true"></div>
   </body>

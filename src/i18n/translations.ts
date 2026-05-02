@@ -60,6 +60,7 @@ export type Translations = {
     phrases: string[];
     scrollHint: string;
   };
+  storyScrollBackHint: string;
   storyAriaLabel: string;
   navAriaLabel: string;
   navItems: { id: string; num: string; label: string }[];
@@ -142,10 +143,12 @@ const en: Translations = {
     ],
     scrollHint: "scroll to enter",
   },
+  storyScrollBackHint:
+    "This story only scrolls forward. Use the timeline on the right to jump back, or keep scrolling down. Auto-scroll still runs until you pause it.",
   storyAriaLabel: "Career story by Gabriel Clemente",
   navAriaLabel: "Story timeline",
   navItems: [
-    { id: "valencia", num: "01", label: "Valencia" },
+    { id: "valencia", num: "01", label: "Origin" },
     { id: "automation", num: "02", label: "Automation" },
     { id: "realization", num: "03", label: "Realization" },
     { id: "leap", num: "04", label: "The Leap" },
@@ -161,8 +164,8 @@ const en: Translations = {
   scenes: {
     valencia: {
       id: "valencia",
-      eyebrow: "01 / Origin | Valencia, Spain",
-      title: "Valencia Origin",
+      eyebrow: "01 / Origin | Spain",
+      title: "Origin",
       lines: [
         "I started in Valencia as a professional pianist and graphic artist, building discipline through years of deliberate practice.",
         "That creative foundation now drives how I build products: clear communication, craft, and attention to detail.",
@@ -347,10 +350,12 @@ const de: Translations = {
     ],
     scrollHint: "scrollen zum Eintreten",
   },
+  storyScrollBackHint:
+    "Diese Geschichte scrollt nur vorwärts. Nutze die Timeline rechts, um zurückzuspringen, oder scroll weiter nach unten. Auto-Scroll läuft weiter, bis du pausierst.",
   storyAriaLabel: "Berufliche Geschichte von Gabriel Clemente",
   navAriaLabel: "Story-Timeline",
   navItems: [
-    { id: "valencia", num: "01", label: "Valencia" },
+    { id: "valencia", num: "01", label: "Ursprung" },
     { id: "automation", num: "02", label: "Automatisierung" },
     { id: "realization", num: "03", label: "Erkenntnis" },
     { id: "leap", num: "04", label: "Der Sprung" },
@@ -366,8 +371,8 @@ const de: Translations = {
   scenes: {
     valencia: {
       id: "valencia",
-      eyebrow: "01 / Ursprung | Valencia, Spanien",
-      title: "Ursprung in Valencia",
+      eyebrow: "01 / Ursprung | Spanien",
+      title: "Ursprung",
       lines: [
         "Ich begann in Valencia als professioneller Pianist und Grafikkünstler und baute durch Jahre bewusster Übung Disziplin auf.",
         "Diese kreative Grundlage prägt heute, wie ich Produkte baue: klare Kommunikation, Handwerk und Liebe zum Detail.",
@@ -552,10 +557,12 @@ const es: Translations = {
     ],
     scrollHint: "desplázate para entrar",
   },
+  storyScrollBackHint:
+    "Esta historia solo avanza hacia abajo. Usa la línea temporal a la derecha para volver atrás o sigue desplazándote. El autoscroll sigue hasta que lo pauses.",
   storyAriaLabel: "Trayectoria profesional de Gabriel Clemente",
   navAriaLabel: "Línea temporal de la historia",
   navItems: [
-    { id: "valencia", num: "01", label: "Valencia" },
+    { id: "valencia", num: "01", label: "Origen" },
     { id: "automation", num: "02", label: "Automatización" },
     { id: "realization", num: "03", label: "Realización" },
     { id: "leap", num: "04", label: "El salto" },
@@ -571,8 +578,8 @@ const es: Translations = {
   scenes: {
     valencia: {
       id: "valencia",
-      eyebrow: "01 / Origen | Valencia, España",
-      title: "Origen en Valencia",
+      eyebrow: "01 / Origen | España",
+      title: "Origen",
       lines: [
         "Empecé en Valencia como pianista profesional y artista gráfico, construyendo disciplina con años de práctica deliberada.",
         "Esa base creativa hoy guía cómo construyo producto: comunicación clara, oficio y atención al detalle.",

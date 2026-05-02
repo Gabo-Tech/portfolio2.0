@@ -76,10 +76,6 @@ const t = useTranslations(lang);
 
 <style>
   .theme-toggle {
-    position: fixed;
-    top: var(--header-control-top);
-    left: calc(var(--header-control-x) + 9.5rem);
-    z-index: 95;
     height: var(--header-control-h);
     appearance: none;
     border: none;
@@ -176,10 +172,4 @@ const t = useTranslations(lang);
     outline-offset: 3px;
   }
 
-  @media (max-width: 720px) {
-    .theme-toggle {
-      top: 0.6rem;
-      left: calc(0.6rem + 7rem);
-    }
-  }
 </style>

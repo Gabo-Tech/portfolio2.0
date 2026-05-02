@@ -108,62 +108,47 @@ function fillSceneLines(scene: HTMLElement): void {
   });
 }
 
-async function copyTextToClipboard(text: string): Promise<void> {
-  if (navigator.clipboard && window.isSecureContext) {
-    await navigator.clipboard.writeText(text);
-    return;
-  }
-
-  const textarea = document.createElement("textarea");
-  textarea.value = text;
-  textarea.setAttribute("readonly", "");
-  textarea.style.position = "fixed";
-  textarea.style.left = "-9999px";
-  document.body.appendChild(textarea);
-  textarea.select();
-  document.execCommand("copy");
-  textarea.remove();
-}
-
-function wireCopyEmailButtons(): void {
-  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-copy-email]");
-  buttons.forEach((button) => {
-    button.addEventListener("click", async () => {
-      const email = button.dataset.copyEmail;
-      if (!email) return;
-
-      const status = document.querySelector<HTMLElement>("[data-copy-email-status]");
-      const defaultAria =
-        button.dataset.copyDefaultAria ||
-        button.getAttribute("aria-label") ||
-        "Copy email address";
-      const successLabel = button.dataset.copySuccessLabel || "Email copied";
-      const failureLabel = button.dataset.copyFailureLabel || "Copy failed";
-
-      try {
-        await copyTextToClipboard(email);
-        button.classList.add("copied");
-        button.setAttribute("aria-label", successLabel);
-        if (status) status.textContent = successLabel;
-
-        window.setTimeout(() => {
-          button.classList.remove("copied");
-          button.setAttribute("aria-label", defaultAria);
-          if (status) status.textContent = "";
-        }, 1800);
-      } catch {
-        if (status) status.textContent = failureLabel;
-      }
-    });
-  });
-}
-
 let autoScrollRunId = 0;
 let autoScrollWantsOn = true;
 let programmaticScrollDepth = 0;
 let autoScrollSmootherRef: ScrollSmoother | null = null;
 let revealScrollTween: gsap.core.Tween | null = null;
 let revealScrollProxy: { y: number } | null = null;
+/** True while GSAP is driving inner `.scene` scroll on small viewports (ignore wheel/scroll stop). */
+let revealScrollAnimating = false;
+/** Briefly ignore window scroll for “user took over” detection after programmatic scroll settles. */
+let scrollStopAutoIgnoreUntil = 0;
+let lastStableScrollY = -1;
+
+/** Scenes 05–06 and 09–10: inner vertical scroll on small viewports only. */
+const MOBILE_SCROLLABLE_SCENE_IDS = new Set([
+  "futuria",
+  "beyondbmi",
+  "shipping",
+  "principles",
+]);
+
+function sceneIsMobileScrollable(scene: HTMLElement): boolean {
+  const id = scene.dataset.sceneId;
+  return Boolean(id && MOBILE_SCROLLABLE_SCENE_IDS.has(id));
+}
+
+function markAutoScrollInteractionBaseline(): void {
+  scrollStopAutoIgnoreUntil = performance.now() + 240;
+  lastStableScrollY = getMainScrollY(autoScrollSmootherRef);
+}
+
+/** User wheeling inside a tall scene should scroll the scene, not kill main auto-scroll. */
+function sceneConsumesWheel(target: EventTarget | null, deltaY: number): boolean {
+  if (!(target instanceof Element)) return false;
+  const scene = target.closest<HTMLElement>(".scene");
+  if (!scene || !sceneIsMobileScrollable(scene)) return false;
+  if (scene.scrollHeight <= scene.clientHeight + 20) return false;
+  const bottom = scene.scrollHeight - scene.clientHeight - 2;
+  if (deltaY > 0 && scene.scrollTop < bottom) return true;
+  if (deltaY < 0 && scene.scrollTop > 1) return true;
+  return false;
+}
 
 type AutoScrollContext = {
   master: gsap.core.Timeline;
@@ -191,15 +176,100 @@ function syncForwardScrollPeakFromCurrent(smoother: ScrollSmoother | null): void
   forwardScrollPeakY = getMainScrollY(smoother);
 }
 
-function wireForwardOnlyUserScroll(smoother: ScrollSmoother | null): void {
+let storyScrollBackHintLastFlash = 0;
+let storyScrollBackHintHideTimer: ReturnType<typeof setTimeout> | null = null;
+let storyScrollBackHintTween: gsap.core.Tween | null = null;
+
+function flashStoryScrollBackHint(): void {
+  const el = document.getElementById("story-scroll-back-hint");
+  if (!el) return;
+
+  const now = performance.now();
+  if (now - storyScrollBackHintLastFlash < 400) return;
+  storyScrollBackHintLastFlash = now;
+
+  if (storyScrollBackHintHideTimer) {
+    clearTimeout(storyScrollBackHintHideTimer);
+    storyScrollBackHintHideTimer = null;
+  }
+  storyScrollBackHintTween?.kill();
+  storyScrollBackHintTween = null;
+
+  el.removeAttribute("hidden");
+  el.classList.add("is-visible");
+
+  const hideAfterMs = reducedMotion ? 2600 : 3800;
+
+  if (reducedMotion) {
+    gsap.set(el, { opacity: 1, y: 0, xPercent: -50 });
+  } else {
+    storyScrollBackHintTween = gsap.fromTo(
+      el,
+      { opacity: 0, y: 8, xPercent: -50 },
+      { opacity: 1, y: 0, xPercent: -50, duration: 0.35, ease: "power2.out", overwrite: "auto" }
+    );
+  }
+
+  const finishHide = (): void => {
+    storyScrollBackHintHideTimer = null;
+    storyScrollBackHintTween?.kill();
+    storyScrollBackHintTween = null;
+    const hide = (): void => {
+      el.setAttribute("hidden", "");
+      el.classList.remove("is-visible");
+      gsap.set(el, { clearProps: "opacity,transform" });
+    };
+    if (reducedMotion) {
+      hide();
+      return;
+    }
+    storyScrollBackHintTween = gsap.to(el, {
+      opacity: 0,
+      y: 6,
+      xPercent: -50,
+      duration: 0.35,
+      ease: "power2.in",
+      onComplete: hide,
+    });
+  };
+
+  storyScrollBackHintHideTimer = window.setTimeout(finishHide, hideAfterMs);
+}
+
+function wireForwardOnlyUserScroll(getSmoother: () => ScrollSmoother | null): void {
   const epsilon = 3;
+  const wheelListenOpts = { passive: false, capture: true } as const;
+
+  /** Finger moved downward on screen: main scroll/view moves up (“go back”). */
+  const TOUCH_SCROLL_UP_EPS = 3;
+
+  let touchLastClientY: number | null = null;
+
+  /** Wheel deltaY < 0 or finger dy > EPS: upward/back gesture — let inner `.scene` consume first if needed. */
+  const sceneConsumesBackwardScrollGesture = (
+    target: EventTarget | null,
+    upwardGesture: boolean
+  ): boolean => {
+    if (!upwardGesture) return false;
+    if (!(target instanceof Element)) return false;
+    const scene = target.closest<HTMLElement>(".scene");
+    if (
+      !scene ||
+      !sceneIsMobileScrollable(scene) ||
+      scene.scrollHeight <= scene.clientHeight + 20
+    )
+      return false;
+    return scene.scrollTop > 1;
+  };
 
   const clampIfUserScrolledBackward = (): void => {
     if (programmaticScrollDepth > 0) return;
-    const y = getMainScrollY(smoother);
+    const s = getSmoother();
+    const y = getMainScrollY(s);
     if (y < forwardScrollPeakY - epsilon) {
-      setMainScrollY(smoother, forwardScrollPeakY);
+      setMainScrollY(s, forwardScrollPeakY);
       ScrollTrigger.update();
+      flashStoryScrollBackHint();
       return;
     }
     forwardScrollPeakY = Math.max(forwardScrollPeakY, y);
@@ -208,33 +278,150 @@ function wireForwardOnlyUserScroll(smoother: ScrollSmoother | null): void {
   const blockWheelUp = (e: WheelEvent): void => {
     if (programmaticScrollDepth > 0) return;
     if (e.deltaY >= 0) return;
-    const el = e.target;
-    if (el instanceof Element) {
-      const scene = el.closest<HTMLElement>(".scene");
-      if (scene && scene.scrollHeight > scene.clientHeight + 20) {
-        const max = scene.scrollHeight - scene.clientHeight;
-        if (e.deltaY < 0 && scene.scrollTop > 1) return;
-        if (e.deltaY > 0 && scene.scrollTop < max - 1) return;
-      }
-    }
-    const y = getMainScrollY(smoother);
+    if (sceneConsumesBackwardScrollGesture(e.target, true)) return;
+
+    const y = getMainScrollY(getSmoother());
     if (y <= forwardScrollPeakY + epsilon) {
+      flashStoryScrollBackHint();
       e.preventDefault();
     }
   };
 
-  if (smoother) {
-    const wrapper = document.querySelector<HTMLElement>("#smooth-wrapper");
-    wrapper?.addEventListener("scroll", clampIfUserScrolledBackward, {
-      passive: true,
-    });
-    wrapper?.addEventListener("wheel", blockWheelUp, { passive: false });
-  } else {
-    window.addEventListener("scroll", clampIfUserScrolledBackward, {
-      passive: true,
-    });
-    window.addEventListener("wheel", blockWheelUp, { passive: false });
-  }
+  const blockKeyboardScrollUp = (e: KeyboardEvent): void => {
+    if (programmaticScrollDepth > 0) return;
+    const key = e.key;
+
+    const isShiftSpace =
+      (key === " " || key === "Spacebar") &&
+      !e.repeat &&
+      e.shiftKey &&
+      !e.altKey &&
+      !e.ctrlKey &&
+      !e.metaKey;
+
+    const isCaretScrollUp =
+      key === "ArrowUp" ||
+      key === "PageUp" ||
+      key === "Home";
+
+    if (!isShiftSpace && !isCaretScrollUp) return;
+
+    const target = e.target;
+    if (!(target instanceof HTMLElement)) return;
+
+    if (
+      target.closest("#auto-scroll-ui") ||
+      target.closest("#hire-me-ui") ||
+      target.closest("#timeline-nav")
+    ) {
+      return;
+    }
+
+    if (
+      target.tagName === "INPUT" ||
+      target.tagName === "TEXTAREA" ||
+      target.tagName === "SELECT" ||
+      target.isContentEditable
+    ) {
+      return;
+    }
+    if (target.closest("input, textarea, select, [contenteditable='true']")) {
+      return;
+    }
+
+    const sceneScrollable =
+      (() => {
+        const scene = target.closest<HTMLElement>(".scene");
+        return Boolean(
+          scene &&
+            sceneIsMobileScrollable(scene) &&
+            scene.scrollHeight > scene.clientHeight + 20 &&
+            scene.scrollTop > 1
+        );
+      })();
+
+    if (sceneScrollable && !isShiftSpace && (key === "ArrowUp" || key === "PageUp"))
+      return;
+
+    const y = getMainScrollY(getSmoother());
+
+    if (key === "Home") {
+      if (forwardScrollPeakY <= epsilon) return;
+      e.preventDefault();
+      flashStoryScrollBackHint();
+      return;
+    }
+
+    if (isShiftSpace) {
+      if (forwardScrollPeakY <= epsilon && y <= epsilon) return;
+      if (y <= forwardScrollPeakY + epsilon) {
+        e.preventDefault();
+        flashStoryScrollBackHint();
+      }
+      return;
+    }
+
+    if (y <= forwardScrollPeakY + epsilon) {
+      e.preventDefault();
+      flashStoryScrollBackHint();
+    }
+  };
+
+  const onTouchStart = (e: TouchEvent): void => {
+    touchLastClientY =
+      e.touches.length === 1 ? e.touches[0]!.clientY : null;
+  };
+
+  const onTouchMove = (e: TouchEvent): void => {
+    if (programmaticScrollDepth > 0) return;
+    if (touchLastClientY === null || e.touches.length !== 1) return;
+
+    const clientY = e.touches[0]!.clientY;
+    const dy = clientY - touchLastClientY;
+    touchLastClientY = clientY;
+
+    if (dy <= TOUCH_SCROLL_UP_EPS) return;
+
+    const upwardGesture = true;
+    if (sceneConsumesBackwardScrollGesture(e.target, upwardGesture)) return;
+
+    const y = getMainScrollY(getSmoother());
+    if (y <= forwardScrollPeakY + epsilon) {
+      flashStoryScrollBackHint();
+      e.preventDefault();
+    }
+  };
+
+  const clearTouchGesture = (): void => {
+    touchLastClientY = null;
+  };
+
+  /* ScrollSmoother fixes #smooth-wrapper as position:fixed; overflow:hidden — the PAGE scroll happens on window (body height expands). Listening on #smooth-wrapper never fires, so forwardScrollPeakY never advanced and upward wheel/touch guards never armed. */
+  window.addEventListener("scroll", clampIfUserScrolledBackward, {
+    passive: true,
+  });
+
+  window.addEventListener("wheel", blockWheelUp, wheelListenOpts);
+  window.addEventListener("keydown", blockKeyboardScrollUp, {
+    passive: false,
+    capture: true,
+  });
+  window.addEventListener("touchstart", onTouchStart, {
+    passive: true,
+    capture: true,
+  });
+  window.addEventListener("touchmove", onTouchMove, {
+    passive: false,
+    capture: true,
+  });
+  window.addEventListener("touchend", clearTouchGesture, {
+    passive: true,
+    capture: true,
+  });
+  window.addEventListener("touchcancel", clearTouchGesture, {
+    passive: true,
+    capture: true,
+  });
 }
 
 function progressToScrollY(st: ScrollTrigger, progress: number): number {
@@ -257,6 +444,7 @@ function animateScrollTo(
       const release = () => {
         programmaticScrollDepth = Math.max(0, programmaticScrollDepth - 1);
         syncForwardScrollPeakFromCurrent(smoother);
+        markAutoScrollInteractionBaseline();
         resolve();
       };
       if (gracePeriodMs > 0) {
@@ -328,45 +516,52 @@ async function revealScrollScene(
     return;
   }
 
+  if (!sceneIsMobileScrollable(scene)) return;
+
   const maxScroll = Math.max(0, scene.scrollHeight - scene.clientHeight);
   if (maxScroll <= 24) return;
 
-  if (reducedMotion) {
-    scene.scrollTop = maxScroll;
-    await sleep(1800);
-    return;
-  }
+  revealScrollAnimating = true;
+  try {
+    if (reducedMotion) {
+      scene.scrollTop = maxScroll;
+      await sleep(1800);
+      return;
+    }
 
-  scene.scrollTop = 0;
-  const duration = gsap.utils.clamp(5, 12, maxScroll / 80);
-  revealScrollProxy = { y: 0 };
+    scene.scrollTop = 0;
+    const duration = gsap.utils.clamp(5, 12, maxScroll / 80);
+    revealScrollProxy = { y: 0 };
 
-  await new Promise<void>((resolve) => {
-    let settled = false;
-    const finish = () => {
-      if (settled) return;
-      settled = true;
-      revealScrollTween = null;
-      revealScrollProxy = null;
-      resolve();
-    };
+    await new Promise<void>((resolve) => {
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        revealScrollTween = null;
+        revealScrollProxy = null;
+        resolve();
+      };
 
-    revealScrollTween = gsap.to(revealScrollProxy!, {
-      y: maxScroll,
-      duration,
-      ease: "power1.inOut",
-      overwrite: "auto",
-      onUpdate: () => {
-        if (!revealScrollProxy) return;
-        scene.scrollTop = revealScrollProxy.y;
-      },
-      onComplete: finish,
-      onInterrupt: finish,
+      revealScrollTween = gsap.to(revealScrollProxy!, {
+        y: maxScroll,
+        duration,
+        ease: "power1.inOut",
+        overwrite: "auto",
+        onUpdate: () => {
+          if (!revealScrollProxy) return;
+          scene.scrollTop = revealScrollProxy.y;
+        },
+        onComplete: finish,
+        onInterrupt: finish,
+      });
     });
-  });
 
-  if (!autoScrollWantsOn || runId !== autoScrollRunId) return;
-  await sleep(5000);
+    if (!autoScrollWantsOn || runId !== autoScrollRunId) return;
+    await sleep(5000);
+  } finally {
+    revealScrollAnimating = false;
+  }
 }
 
 function nextSnapIndexAfter(
@@ -449,44 +644,12 @@ async function runAutoScrollSequence(
 
     if (runId !== autoScrollRunId || !autoScrollWantsOn) return;
   }
-
-  syncAutoScrollButton(false);
-  autoScrollWantsOn = false;
 }
 
 function wireAutoScrollUi(ctx: AutoScrollContext): void {
   autoScrollContextRef = ctx;
   autoScrollSmootherRef = ctx.smoother;
   syncAutoScrollButton(autoScrollWantsOn);
-
-  const fromUi = (t: EventTarget | null) => {
-    const el = t as HTMLElement | null;
-    return Boolean(
-      el?.closest?.("#auto-scroll-ui") ||
-        el?.closest?.("#hire-me-ui") ||
-        el?.closest?.("#timeline-nav")
-    );
-  };
-
-  const isModifierKey = (key: string): boolean =>
-    key === "Shift" ||
-    key === "Control" ||
-    key === "Alt" ||
-    key === "Meta" ||
-    key === "AltGraph" ||
-    key === "CapsLock" ||
-    key === "NumLock" ||
-    key === "ScrollLock";
-
-  window.addEventListener("mousedown", (e) => {
-    if (fromUi(e.target)) return;
-    stopAutoScrollFromUser();
-  });
-  window.addEventListener("keydown", (e) => {
-    if (fromUi(e.target)) return;
-    if (isModifierKey(e.key)) return;
-    stopAutoScrollFromUser();
-  });
 
   const hireBtn = document.getElementById("hire-me-trigger");
   hireBtn?.addEventListener("click", () => {
@@ -536,8 +699,67 @@ function wireAutoScrollUi(ctx: AutoScrollContext): void {
       return;
     }
 
+    markAutoScrollInteractionBaseline();
     void runAutoScrollSequence(ctx, startIdx, runId);
   });
+}
+
+/** After hero/loader: clicks, wheel, and main scroll stop auto (not mousedown/keydown on every key). */
+function wireAutoScrollUserIntentStop(): void {
+  const fromAutoChrome = (t: EventTarget | null) => {
+    const el = t as HTMLElement | null;
+    return Boolean(
+      el?.closest?.("#hero-intro") ||
+        el?.closest?.("#auto-scroll-ui") ||
+        el?.closest?.("#site-header-controls") ||
+        el?.closest?.("#hire-me-ui") ||
+        el?.closest?.("#timeline-nav") ||
+        el?.closest?.("#loader")
+    );
+  };
+
+  window.addEventListener(
+    "click",
+    (e) => {
+      if (!autoScrollWantsOn) return;
+      if (fromAutoChrome(e.target)) return;
+      stopAutoScrollFromUser();
+    },
+    true
+  );
+
+  window.addEventListener(
+    "wheel",
+    (e) => {
+      if (!autoScrollWantsOn) return;
+      if (programmaticScrollDepth > 0 || revealScrollAnimating) return;
+      if (fromAutoChrome(e.target)) return;
+      if (sceneConsumesWheel(e.target, e.deltaY)) return;
+      const ady = Math.abs(e.deltaY);
+      const adx = Math.abs(e.deltaX);
+      if (ady < 10 && adx < 10) return;
+      stopAutoScrollFromUser();
+    },
+    { passive: true, capture: true }
+  );
+
+  window.addEventListener("scroll", () => {
+    if (performance.now() < scrollStopAutoIgnoreUntil) return;
+    if (!autoScrollWantsOn || programmaticScrollDepth > 0 || revealScrollAnimating) {
+      lastStableScrollY = getMainScrollY(autoScrollSmootherRef);
+      return;
+    }
+    const y = getMainScrollY(autoScrollSmootherRef);
+    if (lastStableScrollY < 0) {
+      lastStableScrollY = y;
+      return;
+    }
+    if (Math.abs(y - lastStableScrollY) > 12) {
+      stopAutoScrollFromUser();
+      return;
+    }
+    lastStableScrollY = y;
+  }, { passive: true });
 }
 
 function startInitialAutoScroll(): void {
@@ -583,6 +805,8 @@ function setupStory(): void {
   if (!driver || !stage) return;
 
   let smoother: ScrollSmoother | null = null;
+  wireForwardOnlyUserScroll(() => smoother);
+
   if (!reducedMotion) {
     smoother = ScrollSmoother.create({
       wrapper: "#smooth-wrapper",
@@ -839,24 +1063,6 @@ function setupStory(): void {
       );
     }
 
-    const inlineCopyButtons = scene.querySelectorAll<HTMLElement>(
-      "[data-inline-copy-email]"
-    );
-    if (inlineCopyButtons.length) {
-      master.fromTo(
-        inlineCopyButtons,
-        { opacity: 0, y: 8, scale: 0.94 },
-        {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          duration: revealSpan * 0.6,
-          ease: "back.out(1.8)",
-        },
-        revealStart + revealSpan * 0.45
-      );
-    }
-
     if (!isLast) {
       master.to(
         scene,
@@ -939,8 +1145,6 @@ function setupStory(): void {
     snapProgressTargets,
   });
 
-  wireForwardOnlyUserScroll(smoother);
-
   ScrollTrigger.refresh();
   syncForwardScrollPeakFromCurrent(smoother);
   const mastStInit = master.scrollTrigger;
@@ -959,10 +1163,11 @@ function setupStory(): void {
 async function boot(): Promise<void> {
   await new Promise<void>((r) => requestAnimationFrame(() => r()));
 
-  wireCopyEmailButtons();
   setupStory();
   await dismissLoader();
   await runHeroSequence();
+  wireAutoScrollUserIntentStop();
+  markAutoScrollInteractionBaseline();
   startInitialAutoScroll();
 }
 

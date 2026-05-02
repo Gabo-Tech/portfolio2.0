@@ -63,10 +63,6 @@ const shortLabels: Record<Locale, string> = {
 
 <style>
   .lang-switcher {
-    position: fixed;
-    top: var(--header-control-top);
-    left: var(--header-control-x);
-    z-index: 95;
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
@@ -125,11 +121,4 @@ const shortLabels: Record<Locale, string> = {
     user-select: none;
   }
 
-  @media (max-width: 720px) {
-    .lang-switcher {
-      top: 0.6rem;
-      left: 0.6rem;
-      padding: 0 0.65rem;
-    }
-  }
 </style>

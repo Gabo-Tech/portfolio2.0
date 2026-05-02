@@ -16,11 +16,15 @@ const lang = "en" as const;
   <Loader lang={lang} />
   <HeroIntro lang={lang} />
   <StoryStage lang={lang} />
-  <HireMePill lang={lang} />
+  <div class="site-header-controls" id="site-header-controls">
+    <div class="site-header-controls__start">
+      <LangSwitcher lang={lang} />
+      <ThemeToggle lang={lang} />
+    </div>
+    <HireMePill lang={lang} />
+  </div>
   <TimelineNav lang={lang} />
   <AutoScrollControl lang={lang} />
-  <LangSwitcher lang={lang} />
-  <ThemeToggle lang={lang} />
   <div class="nav-progress" id="nav-progress" aria-hidden="true"></div>
 
   <div id="smooth-wrapper">
@@ -33,24 +37,3 @@ const lang = "en" as const;
     import "../scripts/main";
   </script>
 </BaseLayout>
-
-<style is:global>
-  #smooth-wrapper {
-    width: 100%;
-    max-width: 100%;
-    overflow-x: hidden;
-  }
-
-  #smooth-content {
-    width: 100%;
-    max-width: 100%;
-    overflow-x: hidden;
-  }
-
-  #scroll-driver {
-    height: calc(228vh * 11 + 102vh);
-    height: calc(228dvh * 11 + 102dvh);
-    width: 100%;
-    pointer-events: none;
-  }
-</style>
